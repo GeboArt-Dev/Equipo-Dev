@@ -246,13 +246,30 @@ test('Empaquetado Claude con ZIP específico y checksum, sin instalador universa
   assert.ok(fs.existsSync(path.join(DIST, 'marketplace.zip')))
 })
 
-test('Configuración idempotente de Git Hooks con setup-hooks.mjs', () => {
-  const proc = spawnSync('node', ['scripts/setup-hooks.mjs', '--status'], {
-    cwd: ROOT,
-    encoding: 'utf8'
-  })
-  assert.equal(proc.status, 0)
-  assert.ok(proc.stdout.includes('post-commit: ACTIVO'))
-  assert.ok(proc.stdout.includes('post-merge: ACTIVO'))
+test('Configuración idempotente de Git Hooks con setup-hooks.mjs (repo temporal autocontenido)', () => {
+  const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'equipo-hooks-'))
+  try {
+    const init = spawnSync('git', ['init', '-q', repo], { encoding: 'utf8' })
+    assert.equal(init.status, 0, init.stderr)
+    const run = (...flags) => spawnSync(process.execPath, [path.join(ROOT, 'scripts/setup-hooks.mjs'), ...flags, '--repo', repo], { cwd: ROOT, encoding: 'utf8' })
+    const before = run('--status')
+    assert.equal(before.status, 0)
+    assert.ok(before.stdout.includes('post-commit: NO INSTALADO'))
+    const first = run()
+    assert.equal(first.status, 0, first.stderr)
+    const hook = path.join(repo, '.git', 'hooks', 'post-commit')
+    const content = fs.readFileSync(hook, 'utf8')
+    const second = run()
+    assert.equal(second.status, 0, second.stderr)
+    assert.equal(fs.readFileSync(hook, 'utf8'), content, 'reinstalar no debe cambiar el hook')
+    const status = run('--status')
+    assert.ok(status.stdout.includes('post-commit: ACTIVO'))
+    assert.ok(status.stdout.includes('post-merge: ACTIVO'))
+    assert.equal(run('--remove').status, 0)
+    assert.ok(run('--status').stdout.includes('post-merge: NO INSTALADO'))
+    assert.notEqual(spawnSync(process.execPath, [path.join(ROOT, 'scripts/setup-hooks.mjs'), '--repo', path.join(repo, 'no-existe')], { encoding: 'utf8' }).status, 0)
+  } finally {
+    fs.rmSync(repo, { recursive: true, force: true })
+  }
 })
 

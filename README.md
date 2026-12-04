@@ -1,10 +1,10 @@
 # 🚀 equipo-dev
 
-[![Version](https://img.shields.io/badge/version-0.8.0-blue.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.9.0-blue.svg)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D18.0.0-brightgreen.svg)](https://nodejs.org/)
 [![Multi-AI Architecture](https://img.shields.io/badge/Multi--AI-Claude%20Code%20%7C%20Antigravity%20%7C%20Cursor%20%7C%20Copilot%20%7C%20Codex-orange.svg)](docs/adr/001-reestructuracion-multi-ai.md)
-[![Tests Passing](https://img.shields.io/badge/tests-85%2F85%20passed-success.svg)](tests/)
+[![Tests Passing](https://img.shields.io/badge/tests-102%20passed-success.svg)](tests/)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/GeboArt-Dev/Equipo-Dev/pulls)
 
 **An autonomous, multi-role software development team of AI subagents for your coding workspace.**  
@@ -204,11 +204,42 @@ Then copy the folder `dist/antigravity/equipo-dev` to the appropriate path:
 1. Open your Antigravity IDE / VS Code.
 2. Open the Command Palette (`Ctrl+Shift+P` on Windows/Linux, `Cmd+Shift+P` on macOS).
 3. Run: **`Developer: Reload Window`**.
-4. The `/feature`, `/fix`, `/dev-report`, and `/equipo-reiniciar` skills, as well as the subagents, are now active.
+4. The `/feature`, `/devfix`, `/dev-report`, and `/equipo-reiniciar` skills, as well as the subagents, are now active.
 
 ---
 
 ### 2. Claude Code (including the official VS Code extension)
+
+#### Recommended: install from the GitHub marketplace
+
+```bash
+claude plugin marketplace add GeboArt-Dev/Equipo-Dev
+claude plugin install equipo-dev@equipo-dev --scope user
+```
+
+To update: `claude plugin marketplace update equipo-dev` and then `claude plugin update equipo-dev@equipo-dev --scope user`. If you previously installed from a local build (`equipo-dev@equipo-dev-local`), migrate with `claude plugin uninstall equipo-dev@equipo-dev-local`, `claude plugin marketplace remove equipo-dev-local`, and then run the commands above.
+
+#### Alternative: direct download from the release
+
+Download [`equipo-dev-claude-code-v0.9.0.zip`](https://github.com/GeboArt-Dev/Equipo-Dev/releases/download/v0.9.0/equipo-dev-claude-code-v0.9.0.zip) (with its `.sha256`) and an installer from the [latest release](https://github.com/GeboArt-Dev/Equipo-Dev/releases/latest). The installer verifies SHA256, extracts to `~/.equipo-dev/marketplace/<version>`, validates, registers the marketplace and installs the plugin at `user` scope:
+
+```powershell
+# Windows (PowerShell)
+.\install-claude.ps1 -Version 0.9.0
+# or with the downloaded file (expects <zip>.sha256 next to it)
+.\install-claude.ps1 -Version 0.9.0 -ZipPath .\equipo-dev-claude-code-v0.9.0.zip
+```
+
+```bash
+# macOS / Linux (requires unzip and jq or node)
+sh install-claude.sh --version 0.9.0
+sh install-claude.sh --version 0.9.0 --zip ./equipo-dev-claude-code-v0.9.0.zip
+```
+
+Omit the version to install the [latest release](https://github.com/GeboArt-Dev/Equipo-Dev/releases/latest). Only one origin named `equipo-dev` can exist: if you already added the GitHub marketplace, remove it first or keep using it.
+
+#### From a local clone (development)
+
 
 Requires Node.js 18+, Claude CLI on PATH with plugin marketplace commands, and the official Claude extension. The CLI and extension can have different versions. Mods require a compatible client; the documentary report remains available independently of the side panel.
 
@@ -227,11 +258,11 @@ claude plugin install equipo-dev@equipo-dev-local --scope user
 
 If `equipo-dev@synced` or another active origin appears, installation stops with `origin-conflict`. Choose whether to keep/update that account-managed copy, or explicitly disable it in Claude's manager before installing the local origin. Mandatory organizational plugins require administrator action. Legacy manual copies are preserved; copying into `.claude/plugins` does not register an update. No credentials, policies or automatic-update preferences are changed.
 
-In the official extension, open `/plugins`, verify origin/version, then `/reload-plugins` or start a new session. Verify five skills (`feature`, `fix`, `dev-report`, `team-reset`, `dev-rules`), seven agents, run the documentary `dev-report` and confirm `fix` is discoverable without requesting a fictitious repair. Validate the side panel separately. A CLI registration is not proof that an open conversation loaded it.
+In the official extension, open `/plugins`, verify origin/version, then `/reload-plugins` or start a new session. Verify seven skills (`feature`, `dev`, `devfix`, `dev-report`, `team-reset`, `dev-rules`, `memoria-setup`), seven agents, run the documentary `dev-report` and confirm `devfix` is discoverable without requesting a fictitious repair. Validate the side panel separately. A CLI registration is not proof that an open conversation loaded it.
 
 ### 2b. VS Code Agent Plugins
 
-This is a different host from the official Claude extension. It requires VS Code with Agent Plugins 1.0 and the experimental `chat.pluginLocations` setting. It receives five skills and seven `.agent.md` agents; Claude's TSX panel/hooks/types are intentionally absent. Models and permissions come from the host.
+This is a different host from the official Claude extension. It requires VS Code with Agent Plugins 1.0 and the experimental `chat.pluginLocations` setting. It receives seven skills and seven `.agent.md` agents; Claude's TSX panel/hooks/types are intentionally absent. Models and permissions come from the host.
 
 ```bash
 node scripts/host-plugins.mjs diagnose --host vscode-agent --json
@@ -299,17 +330,17 @@ node scripts/build.mjs --target codex
 node scripts/build.mjs --target codex --install
 ```
 
-Output: `dist/codex/equipo-dev/`. Installation manages five folders in `.agents/skills` under Node.js `os.homedir()` (normally `%USERPROFILE%\.agents\skills` on Windows), plus `.equipo-dev-install` metadata. It does not edit Codex configuration, credentials, project instructions or unprefixed skills. Use the installer instead of manual copying to preserve ownership tracking.
+Output: `dist/codex/equipo-dev/`. Installation manages six folders in `.agents/skills` under Node.js `os.homedir()` (normally `%USERPROFILE%\.agents\skills` on Windows), plus `.equipo-dev-install` metadata. It does not edit Codex configuration, credentials, project instructions or unprefixed skills. Use the installer instead of manual copying to preserve ownership tracking.
 
 | Skill | Purpose |
 |---|---|
 | `equipo-dev-feature` | Delegates seven role resources and preserves spec/ADR approval gates. |
-| `equipo-dev-fix` | Executes direct technical bugfix circuit (Dev -> QA -> Reviewer) with regression test. |
+| `equipo-dev-devfix` | Executes direct technical bugfix circuit (Dev -> QA -> Reviewer) with regression test. |
 | `equipo-dev-dev-rules` | Loads shared team rules. |
 | `equipo-dev-dev-report` | Reports inspected artifacts, approvals and pending validation in text. |
 | `equipo-dev-team-reset` | Explains that there is no persistent panel to reset; preserves documents. |
 
-Check all five names in the client's skill selector; restart if needed. Select `equipo-dev-feature` or `equipo-dev-fix` explicitly (CLI/IDE may expose `$equipo-dev-feature` or `/skills`; syntax depends on the host). Installation success confirms files, not recognition. In a disposable project, request a small feature, check its spec approval pause, then select `equipo-dev-dev-report` and verify approval is pending. These functional checks are required before certifying a client.
+Check all six names in the client's skill selector; restart if needed. Select `equipo-dev-feature` or `equipo-dev-devfix` explicitly (CLI/IDE may expose `$equipo-dev-feature` or `/skills`; syntax depends on the host). Installation success confirms files, not recognition. In a disposable project, request a small feature, check its spec approval pause, then select `equipo-dev-dev-report` and verify approval is pending. These functional checks are required before certifying a client.
 
 The seven Markdown roles live in `equipo-dev-feature/references/agents`; they are not registered native agents. Models, tools and permissions come from the host. Without authorized delegation, feature execution pauses before the affected role; reporting remains available. UX needs external `ui-ux-pro-max` and Python 3, neither installed by this package; features without UI skip UX. Codex has no package hooks or live panel.
 
@@ -351,8 +382,8 @@ In your AI assistant's chat, type `/feature` followed by what you want to build:
 
 In supervised mode, the orchestrator invokes the **Product Owner**, produces `docs/specs/user-authentication.md`, and pauses for your approval. In continuous mode, it validates scope, logs any non-blocking assumptions, and continues automatically into design and implementation.
 
-### 2. Fast Bug Fixing and Regressions (`/fix`)
-When resolving runtime errors, broken test assertions, or regressions, use `/fix` with a description or error trace:
+### 2. Fast Bug Fixing and Regressions (`/devfix`)
+When resolving runtime errors, broken test assertions, or regressions, use `/devfix` with a description or error trace:
 
 ```text
 /fix Cannot read properties of undefined (reading 'status')
@@ -360,9 +391,9 @@ When resolving runtime errors, broken test assertions, or regressions, use `/fix
 /fix src/auth/token.ts expired token validation throwing unhandled error
 ```
 
-#### Comparison: `/feature` vs `/fix`
+#### Comparison: `/feature` vs `/devfix`
 
-| Aspect / Flow | `/feature` (Full Agile Cycle) | `/fix` (Rapid Technical Remediation) |
+| Aspect / Flow | `/feature` (Full Agile Cycle) | `/devfix` (Rapid Technical Remediation) |
 |---|---|---|
 | **Primary Scope** | New features, domain user stories | Surgical bug fixes, runtime crashes, regressions |
 | **Participating Roles** | PO → UX → Architect → Devs → QA → Reviewer (7 roles) | Dev (Backend or Frontend) → QA → Reviewer (3 roles) |
@@ -547,7 +578,7 @@ The repository includes a comprehensive automated test suite with **85 automated
 - **`tests/build.test.mjs`** (14 tests): Validates manifest integrity, tool mapping, tier resolution, frontmatter serialization, path containment (`assertWithin`), and install target authorization.
 - **`tests/qa-verification.test.mjs`** (15 tests): Validates Gherkin acceptance criteria (HU-1 through HU-5), edge cases, isolated installation, and zero regressions.
 - **`tests/agent-optimization.test.mjs`** (8 tests): Validates prompt optimization rules, token frugality, epistemic calibration (`[Seguro]`, `[Probable]`, `[Especulando]`), DevOps integration in Backend, mobile-first and WCAG 2.1 AA in UX/Frontend, Documenter role in QA, and critical-only filtering in Code Reviewer.
-- **`tests/fix-skill.test.mjs`** (9 tests/assertions): Validates invocation syntax, parameter enforcement, contract assertions in canonical files, compact reporting, multi-platform adapters, and safety safeguards for `/fix`.
+- **`tests/fix-skill.test.mjs`** (9 tests/assertions): Validates invocation syntax, parameter enforcement, contract assertions in canonical files, compact reporting, multi-platform adapters, and safety safeguards for `/devfix`.
 
 Run the entire test suite natively:
 
@@ -575,18 +606,18 @@ node --test --test-concurrency=1 tests/build.test.mjs tests/qa-verification.test
 
 ### 📦 Nuevas Capacidades y Cambios (skill-fix-resolucion-problemas)
 
-Introduce la habilidad canónica `/fix` para la remediación rápida y quirúrgica de defectos técnicos, excepciones en tiempo de ejecución y regresiones mediante un circuito directo Dev -> QA -> Code Reviewer. Reduce entre un 60% y un 75% el consumo de tokens y acorta la latencia a la mitad frente a `/feature`, exigiendo un test de regresión automatizado obligatorio y registrando un reporte sintético en `docs/fixes/<slug>.md`.
+Introduce la habilidad canónica `/devfix` para la remediación rápida y quirúrgica de defectos técnicos, excepciones en tiempo de ejecución y regresiones mediante un circuito directo Dev -> QA -> Code Reviewer. Reduce entre un 60% y un 75% el consumo de tokens y acorta la latencia a la mitad frente a `/feature`, exigiendo un test de regresión automatizado obligatorio y registrando un reporte sintético en `docs/fixes/<slug>.md`.
 
 ### 🔧 Referencia Técnica de Funciones y Hooks
 
 | Identificador | Ubicación | Descripción (1 frase corta) |
 |---|---|---|
-| `validateFixInvocation` | `tests/fix-skill.test.mjs` | Valida sintaxis obligatoria de `/fix` requiriendo descripción no vacía. |
+| `validateFixInvocation` | `tests/fix-skill.test.mjs` | Valida sintaxis obligatoria de `/devfix` requiriendo descripción no vacía. |
 | `parseKind` | `platforms/claude-code/hooks/register.tsx` | Identifica si la invocación corresponde a un flujo de tipo fix o feature. |
 | `startsNewFlow` | `platforms/claude-code/hooks/register.tsx` | Permite el inicio autónomo de un flujo fix directamente desde desarrolladores técnicos. |
-| `fix` (Agnóstico) | `src/skills/fix/SKILL.md` | Habilidad canónica que orquesta el circuito directo Dev -> QA -> Reviewer con test de regresión obligatorio. |
+| `devfix` (Agnóstico) | `src/skills/devfix/SKILL.md` | Habilidad canónica que orquesta el circuito directo Dev -> QA -> Reviewer con test de regresión obligatorio. |
 | `dev-report` (FIX) | `src/skills/dev-report/SKILL.md` | Reporta el estado suprimiendo roles de negocio y compuertas de diseño en modo FIX. |
-| `SKILLS.fix` | `scripts/codex.mjs` | Registra el paquete y recurso de distribución para la skill fix en Codex. |
+| `SKILLS.devfix` | `scripts/codex.mjs` | Registra el paquete y recurso de distribución para la skill devfix en Codex. |
 
 ---
 
@@ -726,7 +757,7 @@ Long-term memory in Obsidian is the **cross-project source of truth** for all en
 - Acceptance criteria covered by tests and all passing.
 - QA APPROVED and Code Reviewer with 0 blocking findings.
 - UI matching UX design and design system.
-- Project `README.md` updated with the change and version number (SemVer: `/fix` → patch, `/feature` → minor, breaking change → major), synchronized in `package.json`.
+- Project `README.md` updated with the change and version number (SemVer: `/devfix` → patch, `/feature` → minor, breaking change → major), synchronized in `package.json`.
 
 ## 🔄 Syncing with your tools
 

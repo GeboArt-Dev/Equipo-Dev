@@ -8,6 +8,7 @@ import { spawnSync } from 'node:child_process'
 import { buildHost, packageHost, treeFiles, sha256 } from '../scripts/plugin-artifacts.mjs'
 import { parseFrontmatter } from '../scripts/frontmatter.mjs'
 import { manageHost } from '../scripts/host-plugins.mjs'
+import { listZip } from './helpers/zip.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 function fixture(t) {
@@ -132,7 +133,7 @@ test('diagnose is read only, observes legacy 0.4.1 without inventing a registrat
   assert.ok(!fs.existsSync(path.join(f.root, 'dist')))
 })
 
-test('native packages contain five normalized skills/seven agents and separate host capabilities', t => {
+test('native packages contain seven normalized skills/seven agents and separate host capabilities', t => {
   const f = fixture(t)
   for (const host of ['claude-code', 'vscode-agent']) {
     const directory = f.prepare(host)
@@ -195,9 +196,9 @@ test('ZIP is deterministic, carries hidden metadata and is extractable', t => {
   packageHost(directory, zip)
   assert.equal(sha256(fs.readFileSync(zip)), before)
   assert.match(fs.readFileSync(zip + '.sha256', 'utf8'), new RegExp(before))
-  const inventory = spawnSync('tar', ['-tf', zip], { encoding: 'utf8' })
-  assert.equal(inventory.status, 0, inventory.stderr)
-  assert.match(inventory.stdout, /\.claude-plugin\/plugin.json/)
-  assert.match(inventory.stdout, /\.equipo-dev-build.json/)
-  assert.doesNotMatch(inventory.stdout, /^manifest.json$/m)
+  // Central directory read in Node: GNU tar cannot read ZIP and bsdtar flags vary by platform.
+  const names = listZip(fs.readFileSync(zip)).join('\n')
+  assert.match(names, /\.claude-plugin\/plugin.json/)
+  assert.match(names, /\.equipo-dev-build.json/)
+  assert.doesNotMatch(names, /^manifest.json$/m)
 })

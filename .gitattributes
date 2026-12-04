@@ -2,3 +2,10 @@
 * text=auto
 
 scripts/memoria/*.sh text eol=lf
+
+# Salida generada (catalogo marketplace y copia compilada del plugin): siempre LF para hashes estables
+plugins/** text eol=lf
+.claude-plugin/** text eol=lf
+scripts/release/*.sh text eol=lf
+scripts/release/*.ps1 text eol=lf
+.github/workflows/*.yml text eol=lf

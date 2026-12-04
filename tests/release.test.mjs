@@ -1,0 +1,260 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { spawnSync } from 'node:child_process'
+import { diffMarketplace, CATALOG_FILE } from '../scripts/marketplace.mjs'
+import { buildReleaseArtifacts, releaseAssetName } from '../scripts/release-artifacts.mjs'
+import { zipEntries, sha256 } from '../scripts/plugin-artifacts.mjs'
+import { listZip } from './helpers/zip.mjs'
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const STUB = path.join(ROOT, 'tests/fixtures/claude-stub.mjs')
+const read = file => fs.readFileSync(path.join(ROOT, file), 'utf8')
+const pkg = JSON.parse(read('package.json'))
+const isWin = process.platform === 'win32'
+
+// ---------- Versionado y marketplace de GitHub ----------
+
+test('versión coherente en package.json, manifest y catálogo del marketplace', () => {
+  const manifest = JSON.parse(read('src/manifest.json'))
+  const catalog = JSON.parse(read(CATALOG_FILE))
+  const plugin = JSON.parse(read('plugins/equipo-dev/.claude-plugin/plugin.json'))
+  assert.equal(manifest.version, pkg.version)
+  assert.equal(catalog.plugins[0].version, pkg.version)
+  assert.equal(plugin.version, pkg.version)
+  assert.equal(catalog.name, 'equipo-dev')
+  assert.notEqual(catalog.name, 'equipo-dev-local')
+  assert.equal(catalog.plugins[0].name, 'equipo-dev')
+  assert.equal(catalog.plugins[0].source, './plugins/equipo-dev')
+})
+
+test('plugins/equipo-dev y el catálogo están sincronizados con src/ (ejecute npm run build:marketplace)', () => {
+  assert.deepEqual(diffMarketplace(ROOT), [])
+})
+
+test('la copia versionada no contiene rutas locales, secretos ni atribuciones', () => {
+  const offenders = []
+  const walk = dir => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const file = path.join(dir, entry.name)
+      if (entry.isDirectory()) { walk(file); continue }
+      const text = fs.readFileSync(file, 'utf8')
+      if (/[A-Za-z]:\\Users\\(?!<)|\bD:\\(?![`)])|gh[pousr]_[A-Za-z0-9]{20,}|\bsk-[A-Za-z0-9]{20,}/.test(text)) offenders.push(path.relative(ROOT, file))
+    }
+  }
+  walk(path.join(ROOT, 'plugins'))
+  assert.deepEqual(offenders, [])
+})
+
+// ---------- Artefactos del release ----------
+
+test('release:artifacts es determinista y genera ZIP, SHA256 e instaladores', t => {
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'equipo-release-'))
+  t.after(() => fs.rmSync(out, { recursive: true, force: true }))
+  const dir = path.join(out, 'release')
+  const first = buildReleaseArtifacts(ROOT, dir)
+  const second = buildReleaseArtifacts(ROOT, dir)
+  assert.deepEqual(second.files, first.files)
+  const names = first.files.map(f => f.name)
+  assert.deepEqual(names, [releaseAssetName(pkg.version), releaseAssetName(pkg.version) + '.sha256', 'install-claude.ps1', 'install-claude.sh'])
+  const entries = listZip(fs.readFileSync(path.join(dir, releaseAssetName(pkg.version))))
+  assert.ok(entries.includes('.claude-plugin/marketplace.json'))
+  assert.ok(entries.includes('plugins/equipo-dev/.claude-plugin/plugin.json'))
+  assert.ok(entries.every(name => /^(\.claude-plugin|plugins)\//.test(name) && !name.includes('..')))
+})
+
+test('buildReleaseArtifacts rechaza salidas fuera de un directorio release', () => {
+  assert.throws(() => buildReleaseArtifacts(ROOT, path.join(os.tmpdir(), 'otro')), /release/)
+})
+
+// ---------- Contrato estático de los instaladores ----------
+
+for (const name of ['install-claude.sh', 'install-claude.ps1']) {
+  test(`${name}: contrato de pasos, sin secretos ni rutas locales`, () => {
+    const text = read(`scripts/release/${name}`)
+    const order = ['sha256', 'plugin validate|\'plugin\' \'validate\'|plugin" "validate|plugin validate', 'marketplace add|\'marketplace\' \'add\'', 'plugin install|\'plugin\' \'install\'', 'plugin list|\'plugin\' \'list\'']
+    let cursor = 0
+    for (const step of order) {
+      const match = new RegExp(step, 'i').exec(text.slice(cursor))
+      assert.ok(match, `falta el paso ${step}`)
+      cursor += match.index + match[0].length
+    }
+    assert.match(text, /--scope['"]?\s+['"]?user/)
+    assert.match(text, /equipo-dev@equipo-dev/)
+    assert.match(text, /GeboArt-Dev\/Equipo-Dev/)
+    assert.match(text, /\.equipo-dev/)
+    assert.doesNotMatch(text, /\.claude[\\/]plugins/)
+    assert.doesNotMatch(text, /[A-Za-z]:\\Users|\bD:\\|gh[pousr]_[A-Za-z0-9]{20,}|Authorization|password\s*=/i)
+    assert.doesNotMatch(text, /Co-Authored|Claude Code Sonnet/)
+    assert.equal(/[^\x00-\x7F]/.test(text), false, 'los instaladores deben ser ASCII')
+  })
+}
+
+// ---------- Contrato estático del workflow ----------
+
+test('workflow de release: tags v*, Node 22, tests, verificación de versión, retención 1+1 y permisos mínimos', () => {
+  const wf = read('.github/workflows/release.yml')
+  assert.match(wf, /tags:\s*\n\s*- 'v\*'/)
+  assert.match(wf, /node-version: 22/)
+  assert.match(wf, /npm test/)
+  assert.match(wf, /npm run release:artifacts/)
+  assert.match(wf, /npm run check:marketplace/)
+  assert.match(wf, /gh release create/)
+  assert.match(wf, /gh release delete .* -y --cleanup-tag/)
+  assert.match(wf, /contents: write/)
+  assert.match(wf, /\$\{\{ secrets\.GITHUB_TOKEN \}\}|\$\{\{ github\.token \}\}/)
+  assert.doesNotMatch(wf, /gh[pousr]_[A-Za-z0-9]{20,}/)
+  assert.match(wf, /package\.json/)
+  assert.doesNotMatch(wf, /pull_request_target/)
+  assert.match(wf, /^\s+TAG: \$\{\{ github\.ref_name \}\}\s*$/m)
+  const interpolatedRuns = wf.split(/\r?\n/).filter(line => /^\s*(- )?run:/.test(line) && line.includes('${{ github.ref_name }}'))
+  assert.deepEqual(interpolatedRuns, [])
+  const runBlocks = wf.split(/^\s*run: \|\s*$/m).slice(1).map(block => block.split(/^\s*- name:/m)[0])
+  assert.ok(runBlocks.every(block => !block.includes('${{ github.ref_name }}')), 'ningun run: debe interpolar github.ref_name')
+  assert.match(wf, /gh release upload .*--clobber/)
+  assert.match(wf, /actions\/checkout@[0-9a-f]{40}/)
+  assert.match(wf, /actions\/setup-node@[0-9a-f]{40}/)
+})
+
+// ---------- Instaladores en ejecución con un claude simulado ----------
+
+function scenario(t, variant) {
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'equipo-inst-'))
+  t.after(() => fs.rmSync(base, { recursive: true, force: true }))
+  const out = path.join(base, 'release')
+  buildReleaseArtifacts(ROOT, out)
+  const zip = path.join(out, releaseAssetName(pkg.version))
+  const bin = path.join(base, 'bin'), state = path.join(base, 'state.json'), home = path.join(base, 'home')
+  fs.mkdirSync(bin); fs.mkdirSync(home)
+  const stub = STUB.split(path.sep).join('/')
+  if (variant === 'sh') {
+    fs.writeFileSync(path.join(bin, 'claude'), `#!/bin/sh\nexec node "${stub}" "$@"\n`, { mode: 0o755 })
+  } else {
+    fs.writeFileSync(path.join(bin, 'claude.cmd'), `@echo off\r\nnode "${STUB}" %*\r\n`)
+  }
+  const env = { ...process.env, PATH: bin + path.delimiter + process.env.PATH, CLAUDE_STUB_STATE: state, HOME: home, USERPROFILE: home }
+  const run = (o = {}) => {
+    const v = { version: pkg.version, zip, sha: null, root: path.join(home, '.equipo-dev', 'marketplace'), ...o }
+    if (variant === 'sh') {
+      const args = [path.join(ROOT, 'scripts/release/install-claude.sh'), '--version', v.version, '--zip', v.zip, '--install-root', v.root]
+      if (v.sha) args.push('--sha256', v.sha)
+      return spawnSync('sh', args, { env, encoding: 'utf8' })
+    }
+    const args = ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', path.join(ROOT, 'scripts/release/install-claude.ps1'), '-Version', v.version, '-ZipPath', v.zip, '-InstallRoot', v.root]
+    if (v.sha) args.push('-Sha256', v.sha)
+    return spawnSync('powershell.exe', args, { env, encoding: 'utf8' })
+  }
+  const readState = () => JSON.parse(fs.readFileSync(state, 'utf8'))
+  return { base, out, zip, home, env, run, readState }
+}
+
+const variants = [
+  ['sh', !isWin && spawnSync('sh', ['-c', 'command -v unzip && (command -v jq || command -v node)'], { encoding: 'utf8' }).status === 0],
+  ['ps1', isWin]
+]
+
+for (const [variant, enabled] of variants) {
+  const opts = { skip: enabled ? false : `instalador ${variant} no ejecutable en esta plataforma` }
+
+  test(`instalador ${variant}: instala, verifica y es idempotente`, opts, t => {
+    const s = scenario(t, variant)
+    const first = s.run()
+    assert.equal(first.status, 0, first.stdout + first.stderr)
+    const state = s.readState()
+    assert.equal(state.plugins.length, 1)
+    assert.equal(state.plugins[0].id, 'equipo-dev@equipo-dev')
+    assert.equal(state.plugins[0].version, pkg.version)
+    const calls = state.calls.join('\n')
+    assert.match(calls, /plugin validate/)
+    assert.match(calls, /plugin marketplace add .* --scope user/)
+    assert.match(calls, /plugin install equipo-dev@equipo-dev --scope user/)
+    assert.ok(fs.existsSync(path.join(s.home, '.equipo-dev', 'marketplace', pkg.version, '.claude-plugin', 'marketplace.json')))
+    assert.ok(!fs.existsSync(path.join(s.home, '.claude', 'plugins')), 'no debe escribir en ~/.claude/plugins')
+    const callsBefore = state.calls.length
+    const second = s.run()
+    assert.equal(second.status, 0, second.stdout + second.stderr)
+    const again = s.readState()
+    assert.equal(again.plugins.length, 1)
+    assert.equal(again.markets.length, 1)
+    const added = again.calls.slice(callsBefore).join('\n')
+    assert.doesNotMatch(added, /marketplace add|plugin install/)
+    assert.match(added, /marketplace update equipo-dev/)
+    assert.match(added, /plugin update equipo-dev@equipo-dev --scope user/)
+  })
+
+  test(`instalador ${variant}: rechaza SHA256 incorrecto antes de extraer`, opts, t => {
+    const s = scenario(t, variant)
+    const wrong = 'a'.repeat(64)
+    const result = s.run({ sha: wrong })
+    assert.notEqual(result.status, 0)
+    assert.match(result.stdout + result.stderr, /SHA256/)
+    assert.ok(!fs.existsSync(path.join(s.home, '.equipo-dev', 'marketplace', pkg.version)))
+    assert.ok(!fs.existsSync(s.env.CLAUDE_STUB_STATE) || s.readState().plugins.length === 0)
+  })
+
+  test(`instalador ${variant}: rechaza entradas con traversal en el ZIP`, opts, t => {
+    const s = scenario(t, variant)
+    const evil = path.join(s.base, 'evil.zip')
+    zipEntries(new Map([['.claude-plugin/marketplace.json', Buffer.from('{}')], ['plugins/../../escape.txt', Buffer.from('x')]]), evil)
+    const result = s.run({ zip: evil, sha: sha256(fs.readFileSync(evil)) })
+    assert.notEqual(result.status, 0)
+    assert.match(result.stdout + result.stderr, /no permitida/)
+    assert.ok(!fs.existsSync(path.join(s.home, '.equipo-dev', 'escape.txt')))
+  })
+
+  test(`instalador ${variant}: rechaza ZIPs con enlaces simbolicos`, opts, t => {
+    const s = scenario(t, variant)
+    const evil = path.join(s.base, 'symlink.zip')
+    zipEntries(new Map([['.claude-plugin/marketplace.json', Buffer.from('{}')], ['plugins/equipo-dev/link', Buffer.from('/etc/passwd')]]), evil)
+    // Marca la entrada como symlink Unix: version-made-by = 3 (Unix) y atributos externos S_IFLNK.
+    const buf = fs.readFileSync(evil)
+    let offset = buf.readUInt32LE(buf.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06])) + 16)
+    for (let i = 0; i < 2; i++) {
+      const nameLength = buf.readUInt16LE(offset + 28)
+      if (buf.toString('utf8', offset + 46, offset + 46 + nameLength) === 'plugins/equipo-dev/link') {
+        buf.writeUInt16LE(0x0314, offset + 4)
+        buf.writeUInt32LE(((0o120777 << 16) >>> 0), offset + 38)
+      }
+      offset += 46 + nameLength + buf.readUInt16LE(offset + 30) + buf.readUInt16LE(offset + 32)
+    }
+    fs.writeFileSync(evil, buf)
+    const result = s.run({ zip: evil, sha: sha256(buf) })
+    assert.notEqual(result.status, 0)
+    assert.match(result.stdout + result.stderr, /enlaces simbolicos/)
+    assert.ok(!fs.existsSync(path.join(s.home, '.equipo-dev', 'marketplace', pkg.version)))
+  })
+
+  test(`instalador ${variant}: acepta nombres con .. interno (a..b.md) en la inspeccion`, opts, t => {
+    const s = scenario(t, variant)
+    const odd = path.join(s.base, 'dots.zip')
+    zipEntries(new Map([['.claude-plugin/marketplace.json', Buffer.from('{}')], ['plugins/equipo-dev/a..b.md', Buffer.from('x')]]), odd)
+    const result = s.run({ zip: odd, sha: sha256(fs.readFileSync(odd)) })
+    assert.doesNotMatch(result.stdout + result.stderr, /no permitida|inesperada/)
+  })
+
+  test(`instalador ${variant}: si el add tras remove falla, restaura el origen anterior`, opts, t => {
+    const s = scenario(t, variant)
+    const root = path.join(s.home, '.equipo-dev', 'marketplace')
+    const old = path.join(root, '0.0.1')
+    fs.mkdirSync(path.join(old, '.claude-plugin'), { recursive: true })
+    fs.writeFileSync(path.join(old, '.claude-plugin', 'marketplace.json'), JSON.stringify({ name: 'equipo-dev', plugins: [{ name: 'equipo-dev', version: '0.0.1' }] }))
+    fs.writeFileSync(s.env.CLAUDE_STUB_STATE, JSON.stringify({ markets: [{ name: 'equipo-dev', source: { source: 'directory', path: old } }], plugins: [], calls: [] }))
+    s.env.CLAUDE_STUB_FAIL_ADD = pkg.version
+    const result = s.run()
+    assert.notEqual(result.status, 0)
+    assert.match(result.stdout + result.stderr, /restauro el origen anterior/)
+    const state = s.readState()
+    assert.equal(state.markets.length, 1)
+    assert.equal(path.resolve(state.markets[0].source.path), path.resolve(old))
+    assert.equal(state.plugins.length, 0)
+  })
+
+  test(`instalador ${variant}: valida versión y raíz de instalación`, opts, t => {
+    const s = scenario(t, variant)
+    assert.notEqual(s.run({ version: '1.0.0; rm -rf /' }).status, 0)
+    assert.notEqual(s.run({ root: isWin ? 'relativa\ruta' : 'C:/temp/x' }).status, 0)
+  })
+}

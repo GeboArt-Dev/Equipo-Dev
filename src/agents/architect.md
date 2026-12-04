@@ -78,3 +78,4 @@ Archivo `<vault>/GeboArt.Dev/Proyectos/<proyecto>/ADR/ADR <NNN> - <feature>.md` 
 - Cero cortesías o preámbulos conversacionales.
 - No escribas código de producción; fragmentos breves únicamente para ilustrar contratos.
 - Si la spec es ambigua o contradictoria, detente y lista los bloqueos.
+- Termina indicando: "ADR listo para aprobación del dueño".

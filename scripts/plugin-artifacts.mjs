@@ -95,7 +95,8 @@ export function publishTrees(root, outputs) {
   }
 }
 
-export function buildHost(root, host, parseFrontmatter) {
+// Pure generation: returns the plugin tree (with inventory) without touching dist/.
+export function generateHostFiles(root, host, parseFrontmatter) {
   if (!HOSTS.includes(host)) throw new Error('invalid-package: unsupported target')
   const config = JSON.parse(fs.readFileSync(checkedPath(path.join(root, 'platforms', host, 'platform.json')), 'utf8'))
   const manifest = JSON.parse(fs.readFileSync(checkedPath(path.join(root, 'src/manifest.json')), 'utf8'))
@@ -138,12 +139,28 @@ export function buildHost(root, host, parseFrontmatter) {
     for (const [file, data] of treeFiles(path.join(root, asset.from))) files.set(`${asset.to}/${file}`, data)
   }
   for (const name of ['README.md', 'README.es.md', 'LICENSE']) if (fs.existsSync(path.join(root, name))) files.set(name, fs.readFileSync(checkedPath(path.join(root, name))))
+  const CR = String.fromCharCode(13), LF = String.fromCharCode(10)
+  for (const [name, data] of files) if (Buffer.isBuffer(data) && !data.includes(0)) files.set(name, Buffer.from(data.toString('utf8').split(CR + LF).join(LF)))
+  return { config, manifest, packaged: inventory(files, manifest.version) }
+}
+
+export const MARKETPLACE_LOCAL = 'equipo-dev-local'
+export const MARKETPLACE_PUBLIC = 'equipo-dev'
+export const PLUGIN_DIR = 'plugins/equipo-dev'
+
+// Marketplace tree (catalog + plugin copy) shared by the local build, the GitHub catalog and the release ZIP.
+export function marketplaceFiles(packaged, manifest, name, description) {
+  const files = new Map([...packaged].map(([file, data]) => [`${PLUGIN_DIR}/${file}`, data]))
+  files.set('.claude-plugin/marketplace.json', json({ name, owner: manifest.author, metadata: { description }, plugins: [{ name: 'equipo-dev', source: `./${PLUGIN_DIR}`, version: manifest.version, description: manifest.description }] }))
+  return files
+}
+
+export function buildHost(root, host, parseFrontmatter) {
+  const { config, manifest, packaged } = generateHostFiles(root, host, parseFrontmatter)
   const directory = checkedPath(path.resolve(root, config.output.dir), path.join(root, 'dist'))
-  const packaged = inventory(files, manifest.version)
   const outputs = [{ directory, files: packaged }]
   if (host === 'claude-code') {
-    const marketplace = new Map([...packaged].map(([name, data]) => [`plugins/equipo-dev/${name}`, data]))
-    marketplace.set('.claude-plugin/marketplace.json', json({ name: 'equipo-dev-local', owner: manifest.author, metadata: { description: 'Distribución local de Equipo Dev para Claude Code.' }, plugins: [{ name: 'equipo-dev', source: './plugins/equipo-dev', version: manifest.version, description: manifest.description }] }))
+    const marketplace = marketplaceFiles(packaged, manifest, MARKETPLACE_LOCAL, 'Distribución local de Equipo Dev para Claude Code.')
     outputs.push({ directory: path.join(root, 'dist/marketplace'), files: inventory(marketplace, manifest.version) })
   }
   publishTrees(root, outputs)
@@ -159,10 +176,16 @@ function crc32(buffer) {
 // Stored ZIP entries use fixed dates and sorted names; hidden metadata is included.
 export function packageHost(directory, destination) {
   verifyGenerated(directory)
+  return zipEntries(treeFiles(directory), destination)
+}
+
+// Deterministic stored ZIP from an in-memory file map (code-point ordering, fixed timestamps).
+export function zipEntries(files, destination) {
   checkedPath(destination)
   const locals = [], centrals = []
   let offset = 0
-  for (const [name, data] of [...treeFiles(directory)].sort(([a], [b]) => a.localeCompare(b))) {
+  const entries = [...files].map(([name, value]) => [name, Buffer.isBuffer(value) ? value : Buffer.from(value)])
+  for (const [name, data] of entries.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
     const filename = Buffer.from(name)
     const header = Buffer.alloc(30)
     header.writeUInt32LE(0x04034b50); header.writeUInt16LE(20, 4); header.writeUInt16LE(0x800, 6); header.writeUInt16LE(33, 12)
@@ -175,6 +198,7 @@ export function packageHost(directory, destination) {
   const central = Buffer.concat(centrals), end = Buffer.alloc(22)
   end.writeUInt32LE(0x06054b50); end.writeUInt16LE(centrals.length / 2, 8); end.writeUInt16LE(centrals.length / 2, 10); end.writeUInt32LE(central.length, 12); end.writeUInt32LE(offset, 16)
   const zip = Buffer.concat([...locals, central, end])
+  fs.mkdirSync(path.dirname(path.resolve(destination)), { recursive: true })
   fs.writeFileSync(destination, zip)
   fs.writeFileSync(checkedPath(destination + '.sha256'), `${sha256(zip)}  ${path.basename(destination)}\n`)
   return destination

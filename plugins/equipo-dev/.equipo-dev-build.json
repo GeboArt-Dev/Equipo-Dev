@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "version": "0.9.0",
+  "files": {
+    ".claude-plugin/plugin.json": "b6a3f5f7772b935ef0b5629a066b15e39975561d94007d2253dea677a6b48971",
+    "agents/architect.md": "09d3b28cba75840489f1282becc0d5c4e4f51c5844bb74372b71923fac075385",
+    "agents/backend-dev.md": "8b434e584880152f334ff5a8c66c095e4a6bb2668aa4e315f2a4f022a64f15ff",
+    "agents/code-reviewer.md": "d4e1def883d698dd53e1278625f4babca010bf9f60db0649b7dccb967fc2534d",
+    "agents/frontend-dev.md": "1fba1a742752463b3ee19cd0423c6a2faee23fa6675100092ec55ed288930ade",
+    "agents/product-owner.md": "1d9871ed07aa02ce0902aff0484f841f70e56335fa3cc0e07089c795b243f219",
+    "agents/qa-engineer.md": "87b7f78e57a2ded5b7f30d3073d3ba1f7f8791bbb51023d3871b560334e69e16",
+    "agents/ux-designer.md": "f0f52ef5233439abae99d67e87eeaf083a72b140c52296edde1bf4afeb0c7623",
+    "hooks/hooks.json": "d842d789476d67282d0f04b7e5fdc68a3d981ccec65dd79cfa2d11eed13fb828",
+    "hooks/register.tsx": "f4b3d41c31593a2d157dace88fdbc793549b0f5d73303e4bd598d7070f85c480",
+    "LICENSE": "cde8f0f70ab284eed5246a98091c00ebb0651fa7d594c283ccaab2d70d87d5f3",
+    "README.es.md": "f61dd626abec16981cce821aa8e391e03bb5ef89928e0cc74799105eff2dce60",
+    "README.md": "4c6fcf79f1984ee5fbdeac3c2e1d346d5d6b08730fd938faccd18e892fafd27f",
+    "scripts/memoria/setup.ps1": "7f33e60267f0c7b6e46780e955f6547600bb0283a14d086dfa4cabe7c1564c6c",
+    "scripts/memoria/setup.sh": "4a0718aa2f0bf0d75eb259d780c04b32ef6f47be4c568acc94cf758988d4fc3a",
+    "skills/dev-report/SKILL.md": "532bd6514400daaebf2398bd78cd3a342a6a6d7225fbb18afe9610e9723e0387",
+    "skills/dev-rules/SKILL.md": "695ed2e71217fcd693bdcbc610719f6eb3889815f89c68780337406d743a943c",
+    "skills/dev/SKILL.md": "78b13f7b69a20fecb4bd875b7095862ee1d99784f120274bd9907c5355445f8e",
+    "skills/devfix/SKILL.md": "65927efc6dbcb6500f138d65a7484bde9e7ac3ff9933976b9ff394d1c8f1ac32",
+    "skills/feature/SKILL.md": "883fb7340399156e6e21000fa80d40e890b258cb61e3429c9dc491613cfb6a6a",
+    "skills/memoria-setup/SKILL.md": "2467a877b2e393094fedbb4ed1139b4486345016df3c1c23648de617b6904fa7",
+    "skills/team-reset/SKILL.md": "d519bf27fc769b2bd7785fb479763842d9661a0c7bac6d4fa5743e8a2b809890",
+    "tests/flujo.test.ts": "fcab8748ed3478e95077dcd4f73ea11ba8778c3924b5db4a1532ca14f0b9e5db",
+    "types/index.d.ts": "2497ac67cded9369242a03bda55908a18aecc97ae448c7e2eaa39ea96adc85f6"
+  }
+}

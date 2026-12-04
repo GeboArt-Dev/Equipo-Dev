@@ -1,0 +1,17 @@
+{
+  "name": "equipo-dev",
+  "owner": {
+    "name": "GeboArt.Dev"
+  },
+  "metadata": {
+    "description": "Equipo Dev para Claude Code: subagentes, skills y flujos /dev y /devfix."
+  },
+  "plugins": [
+    {
+      "name": "equipo-dev",
+      "source": "./plugins/equipo-dev",
+      "version": "0.9.0",
+      "description": "Equipo de desarrollo de software con subagentes especializados, flujos /feature, /dev y /devfix, aprobaciones del dueño y panel en vivo."
+    }
+  ]
+}

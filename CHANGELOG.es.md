@@ -7,6 +7,41 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.
 
 ---
 
+## [0.9.0] - 2026-12-03
+
+### Agregado
+- **Marketplace en GitHub**: el repositorio es ahora un marketplace de Claude Code. Se instala con `claude plugin marketplace add GeboArt-Dev/Equipo-Dev` y luego `claude plugin install equipo-dev@equipo-dev --scope user`. El catálogo está en `.claude-plugin/marketplace.json` y apunta a `plugins/equipo-dev/`, una copia compilada generada con `npm run build:marketplace`.
+- **Instaladores del release**: `scripts/release/install-claude.ps1` (Windows) e `install-claude.sh` (macOS/Linux). Descargan o reciben el ZIP del release, verifican SHA256, extraen en `~/.equipo-dev/marketplace/<versión>`, ejecutan `claude plugin validate`, registran el marketplace e instalan o actualizan el plugin en alcance `user`, y confirman el resultado con `claude plugin list --json`. Validan la entrada de forma estricta, rechazan entradas de ZIP inseguras y son idempotentes.
+- **Artefactos del release**: `npm run release:artifacts` genera un `dist/release/equipo-dev-claude-code-v<versión>.zip` determinista (marketplace listo para usar), su `.sha256` y ambos instaladores.
+- **Workflow de release**: `.github/workflows/release.yml` se ejecuta con cada tag `v*` (Node 22), verifica que tag y `package.json` coincidan, ejecuta los tests y la verificación de sincronía del marketplace, publica el release con notas tomadas de este changelog y depura releases antiguos conservando el anterior y el nuevo.
+- **Tests**: `tests/release.test.mjs` cubre la sincronía del marketplace con `src/`, artefactos deterministas, el contrato estático de instaladores y workflow, y ejecuta los instaladores contra un CLI `claude` simulado.
+
+### Cambiado
+- La versión pasa a 0.9.0 (`package.json`, `src/manifest.json` y manifiestos generados).
+- Normalización de texto (LF) en los archivos generados del plugin para que los hashes sean estables entre sistemas operativos.
+- Los mensajes de `host-plugins` informan siete skills y `/devfix`.
+
+### Corregido
+- Suite de tests de nuevo en verde: expectativas de Codex actualizadas a seis skills y 13 recursos trazables, tests del contrato `/fix` migrados a `/devfix` (salvaguardas verificadas vía `dev-rules`), el test de ZIP lee el directorio central en Node sin depender del `tar` de la plataforma y se restaura en `architect.md` la línea de cierre "ADR listo para aprobación del dueño".
+
+**Qué representa esta versión**: a nivel comercial, instalación y actualización con un solo comando para usuarios finales; a nivel metodológico, sin cambios en el flujo del equipo; a nivel técnico, una cadena de distribución versionada y reproducible.
+
+---
+
+## [0.8.0] - 2026-10-22
+
+### Agregado
+- **Host de plugins de agentes de VS Code**: paquete nativo para VS Code Agent Plugins, separado de la extensión oficial de Claude, con la entrada `chat.pluginLocations` combinable y sin mutar el perfil.
+- **Gestión del marketplace de Claude**: `scripts/host-plugins.mjs` (diagnose, install, update) construye el marketplace local y usa el gestor oficial de Claude, con detección de conflictos de origen y verificación posterior.
+- **Paquetes ZIP reproducibles** con SHA256 e inventario oculto de compilación por host.
+- **Memoria de largo plazo (Obsidian)**: `/memoria-setup`, cliente dual de bóveda, exportación de solo lectura y Obsidian como fuente única de verdad para specs, ADR, QA y fixes.
+- **Modo dual RESPIRA, skills `/dev` y `/devfix`**, banners simétricos de rol, delegación adaptativa para IDE y entornos monohilo, playbooks canónicos y directiva de ejecución quirúrgica.
+
+### Cambiado
+- `/fix` fue reemplazado por `/devfix`; los artefactos viven en la bóveda (`Fixes/Fix - <slug>.md`).
+
+---
+
 ## [0.7.0] - 2026-10-20
 
 ### Agregado

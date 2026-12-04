@@ -54,55 +54,35 @@ test('Validación de sintaxis e invocación de /fix (argumento vacío vs válido
   assert.equal(rValidFile.target, 'src/components/button.tsx error de renderizado')
 })
 
-test('Contratos en src/skills/fix/SKILL.md: Frontmatter, RCA, test obligatorio, reintentos y plantilla', () => {
-  const filePath = path.join(SRC_DIR, 'skills', 'fix', 'SKILL.md')
-  assert.ok(fs.existsSync(filePath), 'src/skills/fix/SKILL.md debe existir')
+test('Contratos en src/skills/devfix/SKILL.md: Frontmatter, RCA, test obligatorio, reintentos y reporte', () => {
+  const filePath = path.join(SRC_DIR, 'skills', 'devfix', 'SKILL.md')
+  assert.ok(fs.existsSync(filePath), 'src/skills/devfix/SKILL.md debe existir')
+  assert.ok(!fs.existsSync(path.join(SRC_DIR, 'skills', 'fix')), 'la skill legada fix/ no debe existir')
   const content = fs.readFileSync(filePath, 'utf8')
 
-  // Frontmatter
-  assert.match(content, /^name:\s*fix$/m)
+  assert.match(content, /^name:\s*devfix$/m)
   assert.match(content, /^description:/m)
+  assert.match(content, /Uso: \/devfix <descripción del error, traza o archivo afectado>/)
 
-  // Mensaje de ayuda para argumento vacío
-  assert.match(content, /Uso: \/fix <descripción del error, traza o archivo afectado>/)
-
-  // Circuito técnico Dev -> QA -> Reviewer y omisión de roles
   assert.match(content, /Dev -> QA -> Code Reviewer/)
   assert.match(content, /omite estrictamente las etapas de Product Owner, UX Designer y Arquitecto/)
-  assert.match(content, /Tipo: FIX/)
-  assert.match(content, /Modo: Remediación directa \(Dev -> QA -> Reviewer\)/)
 
-  // RCA <= 5 líneas y test obligatorio
   assert.match(content, /Causa Raíz \(RCA\)/)
   assert.match(content, /máximo de 5 líneas/)
   assert.match(content, /Test automatizado de regresión obligatorio/)
 
-  // Desvío funcional
-  assert.match(content, /sugiere usar `\/feature`/)
-
-  // Límite de 3 reintentos
-  assert.match(content, /Límite de 3 reintentos/)
-
-  // Plantilla docs/fixes/<slug>.md
-  assert.match(content, /docs\/fixes\/<slug>\.md/)
-  assert.match(content, /# Fix: <Título Sintético del Defecto>/)
-  assert.match(content, /## 1\. Diagnóstico y Causa Raíz \(RCA\)/)
-  assert.match(content, /## 2\. Parche Aplicado/)
-  assert.match(content, /## 3\. Test de Regresión Obligatorio/)
-  assert.match(content, /## 4\. Verificación de No-Regresión/)
-
-  // Salvaguardas
-  assert.match(content, /Cero commits y cero push autónomos/)
-  assert.match(content, /Cero comandos destructivos/)
-  assert.match(content, /Gestión de secretos/)
+  assert.match(content, /sugiere usar `\/dev`/)
+  assert.match(content, /máximo 3 reintentos antes de escalar al dueño/)
+  assert.match(content, /Fixes\/Fix - <slug>\.md/)
+  assert.match(content, /skill `dev-rules`/)
 })
 
-test('Contratos de /fix en src/skills/dev-rules/SKILL.md', () => {
+test('Contratos de /devfix en src/skills/dev-rules/SKILL.md', () => {
   const content = fs.readFileSync(path.join(SRC_DIR, 'skills', 'dev-rules', 'SKILL.md'), 'utf8')
-  assert.match(content, /## Protocolo de Remediación Técnica \(`\/fix`\)/)
+  assert.match(content, /## Protocolo de Remediación Técnica \(`\/devfix`\)/)
   assert.match(content, /`backend-dev` o `frontend-dev`/)
   assert.match(content, /Test automatizado de regresión obligatorio/)
-  assert.match(content, /docs\/fixes\/<slug>\.md/)
+  assert.match(content, /Fixes\/Fix - <slug>\.md/)
   assert.match(content, /máximo 3 reintentos antes de escalar al dueño/)
 })
 
@@ -136,7 +116,8 @@ test('Contratos en adaptadores de plataformas (Claude Code, Codex, Cursor, Copil
   assert.match(claudeHooks, /Tipo: FIX \(Remediación rápida\)/)
 
   // Codex scripts/codex.mjs
-  assert.equal(SKILLS.fix, 'equipo-dev-fix')
+  assert.equal(SKILLS.devfix, 'equipo-dev-devfix')
+  assert.equal(SKILLS.fix, undefined)
 
   // Cursor rules
   const cursorRules = fs.readFileSync(path.join(PLATFORMS_DIR, 'cursor', 'templates', '.cursorrules'), 'utf8')
@@ -177,23 +158,25 @@ test('Lógica de adaptadores: parseKind, startsNewFlow y detección de roles té
   assert.equal(startsNewFlow(emptyFlowState, 'product-owner', 'feature'), true)
 })
 
-test('Salvaguardas de seguridad en /fix', () => {
-  const fixSkill = fs.readFileSync(path.join(SRC_DIR, 'skills', 'fix', 'SKILL.md'), 'utf8')
+test('Salvaguardas de seguridad en /devfix (heredadas de dev-rules)', () => {
+  const devfix = fs.readFileSync(path.join(SRC_DIR, 'skills', 'devfix', 'SKILL.md'), 'utf8')
+  const rules = fs.readFileSync(path.join(SRC_DIR, 'skills', 'dev-rules', 'SKILL.md'), 'utf8')
 
-  // Sin commits ni push automáticos
-  assert.match(fixSkill, /Cero commits y cero push autónomos/)
-  assert.match(fixSkill, /autorización explícita del dueño/)
+  // devfix debe cargar dev-rules, que contiene las salvaguardas inviolables
+  assert.match(devfix, /carga la skill `dev-rules`/)
 
-  // Sin comandos destructivos
-  assert.match(fixSkill, /Cero comandos destructivos/)
-  assert.match(fixSkill, /rm -rf/)
-  assert.match(fixSkill, /DROP TABLE/)
+  assert.match(rules, /## Seguridad y Salvaguardas Críticas/)
+  assert.match(rules, /No hacer commit ni push sin autorización explícita del dueño/)
+  assert.match(rules, /No ejecutar comandos destructivos, despliegues ni cambios en bases remotas sin confirmación del dueño/)
+  assert.match(rules, /Nunca escribir secretos, tokens, contraseñas ni certificados/)
+  assert.match(rules, /No leer archivos `.env`/)
 
-  // Manejo de secretos
-  assert.match(fixSkill, /Gestión de secretos/)
-  assert.match(fixSkill, /Prohibido incluir credenciales, tokens o datos confidenciales/)
+  // Las menciones literales a `rm -rf`, `DROP TABLE` y "Prohibido incluir credenciales" ya no existen en src/; se conserva la cobertura equivalente vigente.
+  const feature = fs.readFileSync(path.join(SRC_DIR, 'skills', 'feature', 'SKILL.md'), 'utf8')
+  assert.match(feature, /Nunca ejecutes comandos destructivos \(borrado de datos, rm, drop table, migraciones destructivas\) sin confirmación humana previa/)
+  assert.match(feature, /Nunca hagas commit ni push sin autorización explícita del dueño/)
 
-  // Límite de reintentos
-  assert.match(fixSkill, /Límite de 3 reintentos/)
-  assert.match(fixSkill, /escala inmediatamente al dueño/)
+  // Límite de reintentos y escalamiento
+  assert.match(devfix, /máximo 3 reintentos antes de escalar al dueño/)
+  assert.match(rules, /pausar obligatoriamente y escalar al dueño/)
 })

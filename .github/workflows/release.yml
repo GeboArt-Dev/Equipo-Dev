@@ -1,0 +1,93 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          elif node -e "const p=JSON.parse(require('fs').readFileSync('package.json','utf8'));process.exit(Object.keys({...p.dependencies,...p.devDependencies}).length?0:1)"; then
+            npm install
+          else
+            echo "Sin dependencias que instalar."
+          fi
+
+      - name: Verify tag matches package.json version
+        run: |
+          VERSION=$(node -e "console.log(JSON.parse(require('fs').readFileSync('package.json','utf8')).version)")
+          if [ "$TAG" != "v$VERSION" ]; then
+            echo "El tag $TAG no coincide con package.json ($VERSION)." >&2
+            exit 1
+          fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - name: Run tests
+        run: npm test
+
+      - name: Verify marketplace is in sync with src
+        run: npm run check:marketplace
+
+      - name: Build release artifacts
+        run: npm run release:artifacts
+
+      - name: Extract release notes from CHANGELOG
+        run: |
+          awk -v v="$VERSION" '
+            index($0, "## [" v "]") == 1 { found = 1; next }
+            found && index($0, "## [") == 1 { exit }
+            found { print }
+          ' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          if [ ! -s "$RUNNER_TEMP/notes.md" ]; then
+            echo "CHANGELOG.md no contiene una entrada para $VERSION." >&2
+            exit 1
+          fi
+
+      - name: Create GitHub release
+        run: |
+          FLAGS=""
+          case "$VERSION" in *-*) FLAGS="--prerelease" ;; esac
+          ASSETS=("dist/release/equipo-dev-claude-code-v${VERSION}.zip" "dist/release/equipo-dev-claude-code-v${VERSION}.zip.sha256" dist/release/install-claude.ps1 dist/release/install-claude.sh)
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${ASSETS[@]}" --clobber
+          else
+            gh release create "$TAG" $FLAGS \
+              --title "Equipo Dev $TAG" \
+              --notes-file "$RUNNER_TEMP/notes.md" \
+              "${ASSETS[@]}"
+          fi
+
+      - name: Prune old releases (keep previous + new)
+        run: |
+          gh release list --limit 200 --json tagName,createdAt \
+            --jq '[.[] | select(.tagName | test("^v[0-9]"))] | sort_by(.createdAt) | reverse | .[2:] | .[].tagName' \
+            | while read -r old; do
+                [ -n "$old" ] || continue
+                echo "Eliminando release antiguo $old"
+                gh release delete "$old" -y --cleanup-tag
+              done

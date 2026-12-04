@@ -24,8 +24,6 @@ function resolveGitDir(root) {
   }
   return candidate
 }
-const GIT_DIR = resolveGitDir(ROOT)
-const HOOKS_DIR = GIT_DIR ? path.join(GIT_DIR, 'hooks') : null
 
 const HOOK_SCRIPT = `#!/bin/sh
 # [equipo-dev] Sincronizacion automatica multi-IDE tras commit o merge
@@ -33,7 +31,9 @@ echo "[auto-sync] Sincronizando plugins (exige cerrar Claude Code, Antigravity, 
 node scripts/sync.mjs --hook
 `
 
-export function setupHooks(action = 'install') {
+export function setupHooks(action = 'install', root = ROOT) {
+  const GIT_DIR = resolveGitDir(root)
+  const HOOKS_DIR = GIT_DIR ? path.join(GIT_DIR, 'hooks') : null
   if (!GIT_DIR || !fs.existsSync(GIT_DIR)) {
     console.log('[setup-hooks] No se detectó directorio .git/. Omitiendo configuración de hooks.')
     return false
@@ -90,11 +90,17 @@ export function setupHooks(action = 'install') {
 const isDirect = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url))
 if (isDirect) {
   const args = process.argv.slice(2)
+  const repoIndex = args.indexOf('--repo')
+  const target = repoIndex >= 0 ? path.resolve(args[repoIndex + 1] || '') : ROOT
+  if (repoIndex >= 0 && !(args[repoIndex + 1] && fs.existsSync(path.join(target, '.git')))) {
+    console.error('[setup-hooks] --repo requiere un directorio con .git/')
+    process.exit(1)
+  }
   if (args.includes('--status')) {
-    setupHooks('status')
+    setupHooks('status', target)
   } else if (args.includes('--remove')) {
-    setupHooks('remove')
+    setupHooks('remove', target)
   } else {
-    setupHooks('install')
+    setupHooks('install', target)
   }
 }

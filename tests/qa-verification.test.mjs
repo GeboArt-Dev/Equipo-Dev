@@ -16,7 +16,9 @@ const PLATFORMS_DIR = path.join(ROOT, 'platforms')
 test('HU-1: No existen fuentes secundarias duplicadas de agentes o skills fuera de src/', () => {
   assert.ok(!fs.existsSync(path.join(ROOT, 'agents')), 'Carpeta agents/ legada no debe existir en raíz')
   assert.ok(!fs.existsSync(path.join(ROOT, 'skills')), 'Carpeta skills/ legada no debe existir en raíz')
-  assert.ok(!fs.existsSync(path.join(ROOT, '.claude-plugin')), 'Carpeta .claude-plugin/ legada no debe existir en raíz')
+  // El catálogo del marketplace de GitHub vive en .claude-plugin/marketplace.json; cualquier otro archivo sería un manifiesto legado duplicado.
+  const legacyDir = path.join(ROOT, '.claude-plugin')
+  if (fs.existsSync(legacyDir)) assert.deepEqual(fs.readdirSync(legacyDir), ['marketplace.json'], '.claude-plugin/ en raíz solo admite marketplace.json (sin plugin.json legado)')
   assert.ok(!fs.existsSync(path.join(ROOT, 'antigravity')), 'Carpeta antigravity/ legada no debe existir en raíz')
 })
 
