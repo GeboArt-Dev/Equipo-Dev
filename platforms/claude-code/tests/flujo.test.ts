@@ -98,7 +98,7 @@ test('tras la revisión final, un nuevo PO empieza una feature limpia', async ($
 })
 
 test('retomar en el arquitecto marca los pasos anteriores como hechos antes', async ($, on) => {
-  await agentes($, on, [{ type: 'equipo-dev:architect', desc: 'ADR CheckIn' }])
+  await agentes($, on, [{ type: 'equipo-dev:architect', desc: 'ADR UserAuth' }])
   for (const surface of SURFACES) {
     const ui = await panel($, surface)
     expect(await ui.find({ text: /◌ 1\. Product Owner · antes de esta sesión/ })).toBeDefined()
@@ -110,7 +110,7 @@ test('retomar en el arquitecto marca los pasos anteriores como hechos antes', as
 })
 
 test('retomar en backend no marca al frontend como hecho', async ($, on) => {
-  await agentes($, on, [{ type: 'equipo-dev:backend-dev', desc: 'API CheckIn' }])
+  await agentes($, on, [{ type: 'equipo-dev:backend-dev', desc: 'API UserAuth' }])
   for (const surface of SURFACES) {
     const ui = await panel($, surface)
     expect(await ui.find({ text: /◌ 3\. Arquitecto/ })).toBeDefined()
@@ -135,7 +135,7 @@ test('/team-reset vacía el estado', async ($, on) => {
 })
 
 test('el nombre corto del comando también funciona', async ($, on) => {
-  await agentes($, on, [{ type: 'equipo-dev:product-owner', desc: 'CheckIn' }])
+  await agentes($, on, [{ type: 'equipo-dev:product-owner', desc: 'UserAuth' }])
   const r = await ($ as any).command.run({ command: 'dev-report' })
-  expect(r.text).toMatch(/Feature: CheckIn/)
+  expect(r.text).toMatch(/Feature: UserAuth/)
 })

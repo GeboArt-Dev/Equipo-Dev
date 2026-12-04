@@ -37,7 +37,7 @@ $Port = 27123
 $script:hasFailures = $false
 
 if (-not $VaultPath) { $VaultPath = $env:OBSIDIAN_VAULT_PATH }
-if (-not $VaultPath) { $VaultPath = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'EquipoDev-Memoria' }
+if (-not $VaultPath) { $VaultPath = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Memoria-Equipo' }
 
 function Out-Step($name, $state, $detail) {
   if ($state -in @('FALTA', 'ERROR')) { $script:hasFailures = $true }

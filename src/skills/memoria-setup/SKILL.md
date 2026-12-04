@@ -15,7 +15,7 @@ Scripts (en la raíz del plugin): `scripts/memoria/setup.ps1` (Windows) y `scrip
 ## Flujo
 1. **Diagnóstico**: ejecuta cada paso con `-Check` (PowerShell: `-File setup.ps1 -Step <paso> -Check`; bash: `setup.sh --step <paso> --check`). Pasos: `node`, `obsidian`, `vault`, `plugin`, `apikey`, `config`, `mcp`, y `autostart` (solo Windows, opcional). Presenta una tabla OK / FALTA / ERROR.
 2. Si el argumento es `check`, detente aquí.
-3. **Ruta del vault**: propón `~/Documents/EquipoDev-Memoria` (Windows: `C:\Users\<usuario>\Documents\EquipoDev-Memoria`). El dueño puede indicar otra; si no responde, usa la de por defecto. Pásala con `-VaultPath` / `--vault`.
+3. **Ruta del vault**: propón `~/Documents/Memoria-Equipo` (Windows: `C:\Users\<usuario>\Documents\Memoria-Equipo`). El dueño puede indicar otra; si no responde, usa la de por defecto. Pásala con `-VaultPath` / `--vault`.
 4. **Confirmación**: lista los pasos en FALTA y pide un sí/no explícito por cada acción sobre el sistema (instalar Node/Obsidian, crear el vault, definir variables de usuario, registrar el MCP, autoinicio). Sin "sí", no ejecutes ese paso.
 5. **Ejecución**: orden `node → obsidian → vault → plugin → apikey → config → mcp → autostart`, un paso a la vez con `-Yes` / `--yes`, mostrando el resultado de cada uno.
 6. **Acciones manuales** que el dueño debe hacer una vez: abrir Obsidian con el vault, activar "Plugins de la comunidad" y habilitar *Local REST API*; reiniciar Obsidian y Claude Code. Obsidian debe estar **abierto** para que la memoria responda.

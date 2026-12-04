@@ -28,7 +28,7 @@ while [ $# -gt 0 ]; do
   esac
 done
 
-[ -z "$VAULT" ] && VAULT="$HOME/Documents/EquipoDev-Memoria"
+[ -z "$VAULT" ] && VAULT="$HOME/Documents/Memoria-Equipo"
 PDIR="$VAULT/.obsidian/plugins/$PLUGIN_ID"
 OS=$(uname -s)
 

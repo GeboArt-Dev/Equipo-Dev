@@ -236,7 +236,7 @@ node scripts/host-plugins.mjs update --host claude-code
 Instalar/actualizar genera los artefactos y utiliza el gestor oficial para `equipo-dev@equipo-dev-local`, alcance `user`. El comando equivalente del compilador es `node scripts/build.mjs --target claude-code --install`. Mantén el checkout y `dist/marketplace` en una ruta absoluta estable; reconstruye antes de actualizar y no limpies `dist/` entre preparación y registro. Registro manual de un marketplace ya compilado:
 
 ```bash
-claude plugin marketplace add "D:\GeboArt.Dev\Equipo-Dev\dist\marketplace" --scope user
+claude plugin marketplace add "<ruta-al-repo>/dist/marketplace" --scope user
 claude plugin install equipo-dev@equipo-dev-local --scope user
 ```
 

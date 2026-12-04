@@ -221,7 +221,7 @@ node scripts/host-plugins.mjs update --host claude-code
 Install/update builds versioned artifacts and uses Claude's official manager for `equipo-dev@equipo-dev-local`, scope `user`. The equivalent build command is `node scripts/build.mjs --target claude-code --install`. Keep this checkout and `dist/marketplace` at a stable absolute path; rebuild before updates. Never clean `dist/` between preparation and registration. For manual registration of an already built marketplace:
 
 ```bash
-claude plugin marketplace add "D:\GeboArt.Dev\Equipo-Dev\dist\marketplace" --scope user
+claude plugin marketplace add "<path-to-repo>/dist/marketplace" --scope user
 claude plugin install equipo-dev@equipo-dev-local --scope user
 ```
 

@@ -40,9 +40,9 @@ test('Parsing de flags --no-pause y --auto-approve en diversas posiciones y mayÃ
   assert.equal(r4.cleanDescription, '/feature autenticacion biometrica')
 
   // Retomar con flag
-  const r5 = parseCommandMode('/feature continuemos con CheckIn --no-pause')
+  const r5 = parseCommandMode('/feature continuemos con user-authentication --no-pause')
   assert.equal(r5.mode, 'continuous')
-  assert.equal(r5.cleanDescription, '/feature continuemos con CheckIn')
+  assert.equal(r5.cleanDescription, '/feature continuemos con user-authentication')
 })
 
 test('Modo supervisado por defecto sin flags y con flags malformados', () => {
@@ -52,9 +52,9 @@ test('Modo supervisado por defecto sin flags y con flags malformados', () => {
   assert.equal(r1.cleanDescription, '/feature reservas de citas')
 
   // Retomar sin flags: modo supervisado por defecto
-  const r2 = parseCommandMode('/feature continuemos con CheckIn')
+  const r2 = parseCommandMode('/feature continuemos con user-authentication')
   assert.equal(r2.mode, 'supervised')
-  assert.equal(r2.cleanDescription, '/feature continuemos con CheckIn')
+  assert.equal(r2.cleanDescription, '/feature continuemos con user-authentication')
 
   // Flag malformado (--no-pauses, --autoapprove): fallback determinista a supervisado
   const r3 = parseCommandMode('/feature --no-pauses gestion de inventario')

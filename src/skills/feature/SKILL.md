@@ -4,7 +4,7 @@ description: Ejecuta o retoma el flujo del equipo para una feature (PO → UX �
 ---
 # Flujo /feature
 
-Argumento: `[--no-pause | --auto-approve]` seguido de la descripción de la feature en lenguaje natural, o el nombre de una feature ya empezada ("continuemos con CheckIn").
+Argumento: `[--no-pause | --auto-approve]` seguido de la descripción de la feature en lenguaje natural, o el nombre de una feature ya empezada ("continuemos con user-authentication").
 
 ## ⚡ PROTOCOLO DE DELEGACIÓN ADAPTATIVA Y EJECUCIÓN DUAL
 
@@ -35,7 +35,7 @@ Antes de empezar, carga la skill `dev-rules` y aplícala. {{SUBAGENT_DISPATCH_GU
 
 0. **Retomar antes de empezar** (siempre, antes de lanzar ningún subagente):
    - Al retomar (`/feature continuemos con...`), el flujo opera en **Modo Supervisado** por defecto, a menos que el usuario incluya explícitamente `--no-pause` o `--auto-approve`.
-   - Busca archivos de la feature por nombre, sin distinguir mayúsculas ni guiones (`checkin`, `check-in`, `check_in`), en el vault `<vault>/GeboArt.Dev/Proyectos/<proyecto>/` (subcarpetas `Specs/`, `UX/`, `ADR/` y `QA/`) o en `docs/specs/`, `docs/ux/`, `docs/adr/` y `docs/qa/`. Revisa también los cambios pendientes con `git status`.
+   - Busca archivos de la feature por nombre, sin distinguir mayúsculas ni guiones (`userauth`, `user-auth`, `user_auth`), en el vault `<vault>/GeboArt.Dev/Proyectos/<proyecto>/` (subcarpetas `Specs/`, `UX/`, `ADR/` y `QA/`) o en `docs/specs/`, `docs/ux/`, `docs/adr/` y `docs/qa/`. Revisa también los cambios pendientes con `git status`.
    - Si no hay nada: es una feature nueva, sigue en el paso 1.
    - Si hay archivos, determina el último paso completado:
      - Hay spec y nada más: falta la aprobación de la spec (en modo continuo se asume auto-aprobada salvo duda bloqueante; en modo supervisado se espera confirmación).
