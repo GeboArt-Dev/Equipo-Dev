@@ -10,7 +10,7 @@
     {
       "name": "equipo-dev",
       "source": "./plugins/equipo-dev",
-      "version": "0.9.0",
+      "version": "0.9.1",
       "description": "Equipo de desarrollo de software con subagentes especializados, flujos /feature, /dev y /devfix, aprobaciones del dueño y panel en vivo."
     }
   ]

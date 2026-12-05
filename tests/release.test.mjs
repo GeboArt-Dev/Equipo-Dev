@@ -258,3 +258,139 @@ for (const [variant, enabled] of variants) {
     assert.notEqual(s.run({ root: isWin ? 'relativa\ruta' : 'C:/temp/x' }).status, 0)
   })
 }
+
+// ---------- Firma Authenticode y atestación de procedencia ----------
+
+const workflow = read('.github/workflows/release.yml')
+const jobBlock = name => {
+  const match = new RegExp(`^  ${name}:\\n([\\s\\S]*?)(?=^  [a-z][\\w-]*:\\n|(?![\\s\\S]))`, 'm').exec(workflow)
+  assert.ok(match, `falta el job ${name}`)
+  return match[1]
+}
+
+test('workflow: la firma corre en windows-latest con Set-AuthenticodeSignature SHA256 y sello de tiempo', () => {
+  const sign = jobBlock('sign')
+  assert.match(sign, /runs-on: windows-latest/)
+  assert.match(sign, /Set-AuthenticodeSignature .*-HashAlgorithm SHA256 .*-TimestampServer http:\/\/timestamp\.digicert\.com/)
+  assert.match(sign, /Get-AuthenticodeSignature/)
+  assert.match(sign, /SignerCertificate\.Thumbprint -ne \$thumbprint/)
+  assert.match(sign, /Import-PfxCertificate/)
+  assert.match(sign, /\$env:RUNNER_TEMP/)
+  assert.match(sign, /HashMismatch|'Valid', 'UnknownError', 'NotTrusted'/)
+  assert.match(workflow, /sign:\n\s+needs: build/)
+  assert.match(jobBlock('publish'), /needs: \[build, sign\]/)
+})
+
+test('workflow: falla con mensaje claro si faltan los secretos de firma y nunca publica sin firma', () => {
+  const sign = jobBlock('sign')
+  assert.match(sign, /Faltan los secretos requeridos para firmar/)
+  assert.match(sign, /exit 1/)
+  assert.match(sign, /IsNullOrWhiteSpace/)
+  const publish = jobBlock('publish')
+  assert.match(publish, /SIG # Begin signature block/)
+  assert.match(publish, /install-claude\.ps1 no esta firmado/)
+})
+
+test('workflow: los secretos solo se pasan por env: y nunca se interpolan en run:', () => {
+  const lines = workflow.split(/\r?\n/)
+  const secretLines = lines.map((line, i) => ({ line, i })).filter(({ line }) => /secrets\.CODESIGN_/.test(line))
+  assert.equal(secretLines.length, 2)
+  for (const { line } of secretLines) assert.match(line, /^\s+CODESIGN_PFX_(BASE64|PASSWORD): \$\{\{ secrets\.CODESIGN_PFX_(BASE64|PASSWORD) \}\}$/)
+  const sign = jobBlock('sign')
+  const step = sign.slice(sign.indexOf('- name: Sign install-claude.ps1'))
+  assert.ok(step.indexOf('env:') < step.indexOf('run: |'), 'env: debe preceder a run:')
+  const runBody = step.slice(step.indexOf('run: |'))
+  assert.doesNotMatch(runBody, /\$\{\{/)
+  assert.doesNotMatch(runBody, /Write-Host[^\n]*\$env:CODESIGN_PFX_(BASE64|PASSWORD)/)
+  assert.ok(lines.filter(l => /^\s*(- )?run:/.test(l)).every(l => !l.includes('secrets.')), 'run: no debe usar secrets')
+  assert.doesNotMatch(jobBlock('build') + jobBlock('publish'), /CODESIGN_PFX/)
+})
+
+test('workflow: el PFX temporal se borra siempre (finally e if: always())', () => {
+  const sign = jobBlock('sign')
+  assert.match(sign, /finally \{[\s\S]*Remove-Item -LiteralPath \$pfx -Force/)
+  assert.match(sign, /if: always\(\)\n\s+shell: pwsh[\s\S]*Remove-Item -LiteralPath \$pfx -Force/)
+  assert.match(sign, /Cert:\\CurrentUser\\My\\/)
+})
+
+test('workflow: se exporta el certificado público (.cer) y se publica su huella en log y notas', () => {
+  const sign = jobBlock('sign')
+  assert.match(sign, /Export-Certificate -Cert \$cert -FilePath \$cer -Type CERT/)
+  assert.doesNotMatch(workflow, /Export-PfxCertificate/)
+  assert.match(sign, /Write-Host "Thumbprint \(SHA1\): \$thumbprint"/)
+  assert.match(sign, /Get-FileHash -Algorithm SHA256/)
+  const publish = jobBlock('publish')
+  assert.match(publish, /SIGN_THUMBPRINT/)
+  assert.match(publish, /SIGN_CER_SHA256/)
+  assert.match(publish, /equipo-dev-codesign\.cer/)
+  assert.match(publish, /ASSETS=\([^\n]*equipo-dev-codesign\.cer\)/)
+})
+
+test('workflow: attest-build-provenance fijado por SHA cubre ZIP, sha256, instaladores y .cer, con permisos mínimos', () => {
+  assert.match(workflow, /actions\/attest-build-provenance@[0-9a-f]{40} # v\d+\.\d+\.\d+/)
+  const publish = jobBlock('publish')
+  const subjects = /subject-path: \|\n((?:\s+dist\/release\/\S+\n)+)/.exec(publish)
+  assert.ok(subjects, 'falta subject-path')
+  const list = subjects[1].trim().split(/\s+/)
+  assert.deepEqual(list, [
+    'dist/release/equipo-dev-claude-code-v*.zip',
+    'dist/release/equipo-dev-claude-code-v*.zip.sha256',
+    'dist/release/install-claude.ps1',
+    'dist/release/install-claude.sh',
+    'dist/release/equipo-dev-codesign.cer'
+  ])
+  assert.ok(publish.indexOf('attest-build-provenance') < publish.indexOf('gh release create'), 'la atestación debe preceder a la publicación')
+  assert.match(publish, /permissions:\n\s+contents: write\n\s+id-token: write\n\s+attestations: write/)
+  for (const name of ['build', 'sign']) {
+    const block = jobBlock(name)
+    assert.match(block, /permissions:\n\s+contents: read/)
+    assert.doesNotMatch(block, /id-token|attestations|contents: write/)
+  }
+  assert.match(workflow, /^permissions:\n  contents: read$/m)
+})
+
+test('workflow: todas las acciones externas están fijadas por SHA de 40 caracteres', () => {
+  const uses = workflow.split(/\r?\n/).filter(line => /^\s*(- )?uses:/.test(line))
+  assert.ok(uses.length >= 7)
+  for (const line of uses) assert.match(line, /uses: [\w.-]+\/[\w.-]+@[0-9a-f]{40} # v\d+\.\d+\.\d+$/, line)
+})
+
+test('workflow: el ZIP y su .sha256 no se regeneran tras la firma', () => {
+  const sign = jobBlock('sign')
+  const publish = jobBlock('publish')
+  assert.doesNotMatch(sign + publish, /release:artifacts|sha256sum|Compress-Archive|zip -/)
+  assert.match(sign, /\$after\.StartsWith\(\$before, \[StringComparison\]::Ordinal\)/)
+})
+
+for (const file of ['README.md', 'README.es.md']) {
+  test(`${file}: documenta verificación (gh attestation, Authenticode, thumbprint) y alta del certificado`, () => {
+    const text = read(file)
+    assert.match(text, /gh attestation verify \S+ -R GeboArt-Dev\/Equipo-Dev/)
+    assert.match(text, /Get-AuthenticodeSignature \.\\install-claude\.ps1/)
+    assert.match(text, /equipo-dev-codesign\.cer/)
+    assert.match(text, /Thumbprint/)
+    assert.match(text, /UnknownError/)
+    assert.match(text, /New-SelfSignedCertificate -Type CodeSigningCert -Subject 'CN=GeboArt\.Dev'/)
+    assert.match(text, /Cert:\\CurrentUser\\My/)
+    assert.match(text, /Export-PfxCertificate/)
+    assert.match(text, /ToBase64String/)
+    assert.match(text, /gh secret set CODESIGN_PFX_BASE64/)
+    assert.match(text, /gh secret set CODESIGN_PFX_PASSWORD/)
+    assert.doesNotMatch(text, /CODESIGN_PFX_PASSWORD\s+--body|--body\s+\S|-AsPlainText/)
+  })
+}
+
+test('versión consistente en changelogs, READMEs y enlaces de descarga', () => {
+  const v = pkg.version
+  const ve = v.replace(/\./g, '\\.')
+  assert.match(v, /^\d+\.\d+\.\d+$/)
+  for (const file of ['CHANGELOG.md', 'CHANGELOG.es.md']) assert.match(read(file), new RegExp(`^## \\[${ve}\\] - `, 'm'))
+  for (const file of ['README.md', 'README.es.md']) {
+    const text = read(file)
+    assert.match(text, new RegExp(`releases/download/v${ve}/equipo-dev-claude-code-v${ve}\\.zip`))
+    const linked = [...text.matchAll(/releases\/download\/v(\d+\.\d+\.\d+)\//g)].map((m) => m[1])
+    assert.deepEqual(linked.filter((x) => x !== v), [])
+    const badges = [...text.matchAll(/badge\/(?:version|versión)-(\d+\.\d+\.\d+)/g)].map((m) => m[1])
+    assert.deepEqual(badges.filter((x) => x !== v), [])
+  }
+})

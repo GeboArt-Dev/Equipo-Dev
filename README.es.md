@@ -1,10 +1,10 @@
 # 🚀 equipo-dev
 
-[![Versión](https://img.shields.io/badge/versión-0.9.0-blue.svg)](CHANGELOG.es.md)
+[![Versión](https://img.shields.io/badge/versión-0.9.1-blue.svg)](CHANGELOG.es.md)
 [![Licencia: MIT](https://img.shields.io/badge/Licencia-MIT-blue.svg)](LICENSE)
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D18.0.0-brightgreen.svg)](https://nodejs.org/)
 [![Arquitectura Multi-AI](https://img.shields.io/badge/Multi--AI-Claude%20Code%20%7C%20Antigravity%20%7C%20Cursor%20%7C%20Copilot%20%7C%20Codex-orange.svg)](docs/adr/001-reestructuracion-multi-ai.md)
-[![Pruebas Exitosas](https://img.shields.io/badge/tests-102%20passed-success.svg)](tests/)
+[![Pruebas Exitosas](https://img.shields.io/badge/tests-113%20passed-success.svg)](tests/)
 [![PRs Bienvenidas](https://img.shields.io/badge/PRs-bienvenidas-brightgreen.svg)](https://github.com/GeboArt-Dev/Equipo-Dev/pulls)
 
 **Un equipo autónomo de desarrollo de software multi-rol con subagentes de IA para tu entorno de desarrollo.**  
@@ -236,22 +236,67 @@ Para actualizar: `claude plugin marketplace update equipo-dev` y luego `claude p
 
 #### Alternativa: descarga directa del release
 
-Descargue [`equipo-dev-claude-code-v0.9.0.zip`](https://github.com/GeboArt-Dev/Equipo-Dev/releases/download/v0.9.0/equipo-dev-claude-code-v0.9.0.zip) (con su `.sha256`) y un instalador desde el [último release](https://github.com/GeboArt-Dev/Equipo-Dev/releases/latest). El instalador verifica SHA256, extrae en `~/.equipo-dev/marketplace/<versión>`, valida, registra el marketplace e instala el plugin en alcance `user`:
+Descargue [`equipo-dev-claude-code-v0.9.1.zip`](https://github.com/GeboArt-Dev/Equipo-Dev/releases/download/v0.9.1/equipo-dev-claude-code-v0.9.1.zip) (con su `.sha256`) y un instalador desde el [último release](https://github.com/GeboArt-Dev/Equipo-Dev/releases/latest). El instalador verifica SHA256, extrae en `~/.equipo-dev/marketplace/<versión>`, valida, registra el marketplace e instala el plugin en alcance `user`:
 
 ```powershell
 # Windows (PowerShell)
-.\install-claude.ps1 -Version 0.9.0
+.\install-claude.ps1 -Version 0.9.1
 # o con el archivo descargado (espera <zip>.sha256 junto a él)
-.\install-claude.ps1 -Version 0.9.0 -ZipPath .\equipo-dev-claude-code-v0.9.0.zip
+.\install-claude.ps1 -Version 0.9.1 -ZipPath .\equipo-dev-claude-code-v0.9.1.zip
 ```
 
 ```bash
 # macOS / Linux (requiere unzip y jq o node)
-sh install-claude.sh --version 0.9.0
-sh install-claude.sh --version 0.9.0 --zip ./equipo-dev-claude-code-v0.9.0.zip
+sh install-claude.sh --version 0.9.1
+sh install-claude.sh --version 0.9.1 --zip ./equipo-dev-claude-code-v0.9.1.zip
 ```
 
 Omita la versión para instalar el [último release](https://github.com/GeboArt-Dev/Equipo-Dev/releases/latest). Solo puede existir un origen llamado `equipo-dev`: si ya agregó el marketplace de GitHub, retírelo primero o siga usándolo.
+
+#### Verificar la descarga (integridad, firma y procedencia)
+
+Cada release publica `equipo-dev-claude-code-v<versión>.zip`, su `.sha256`, `install-claude.ps1`, `install-claude.sh` y el certificado público `equipo-dev-codesign.cer`. Todos cuentan con una atestación de procedencia de GitHub y `install-claude.ps1` además está firmado con Authenticode.
+
+```bash
+# Procedencia (GitHub CLI): demuestra que el archivo lo construyó el workflow de release de este repositorio
+gh attestation verify install-claude.ps1 -R GeboArt-Dev/Equipo-Dev
+gh attestation verify equipo-dev-claude-code-v0.9.1.zip -R GeboArt-Dev/Equipo-Dev
+gh attestation verify install-claude.sh -R GeboArt-Dev/Equipo-Dev
+```
+
+```powershell
+# Firma Authenticode del instalador de Windows
+Get-AuthenticodeSignature .\install-claude.ps1 | Format-List Status, SignerCertificate
+# Compare la huella del firmante con la de las notas del release y con la del certificado publicado
+(New-Object System.Security.Cryptography.X509Certificates.X509Certificate2 (Resolve-Path .\equipo-dev-codesign.cer).Path).Thumbprint
+(Get-AuthenticodeSignature .\install-claude.ps1).SignerCertificate.Thumbprint
+```
+
+El certificado es autofirmado, por lo que Windows informa el estado `UnknownError`/`NotTrusted` y puede mostrar "editor desconocido": es lo esperado. Lo relevante es que la huella del firmante coincida con la del `.cer` y las notas del release, y que el estado no sea `HashMismatch` ni `NotSigned`. La garantía real es la atestación de procedencia (`gh attestation verify`); la firma añade detección de alteraciones del propio script. No agregue el certificado a sus raíces de confianza salvo que acepte ese compromiso.
+
+#### Mantenedores: certificado de firma y secretos
+
+El workflow de release se niega a publicar si faltan los secretos de firma. Cree el certificado una sola vez, desde PowerShell en un equipo de confianza:
+
+```powershell
+$cert = New-SelfSignedCertificate -Type CodeSigningCert -Subject 'CN=GeboArt.Dev' `
+  -CertStoreLocation Cert:\CurrentUser\My -HashAlgorithm SHA256 -KeyAlgorithm RSA -KeyLength 3072 `
+  -KeyExportPolicy Exportable -NotAfter (Get-Date).AddYears(3)
+$password = Read-Host -AsSecureString 'Contraseña del PFX'
+Export-PfxCertificate -Cert $cert -FilePath .\codesign.pfx -Password $password | Out-Null
+[Convert]::ToBase64String([IO.File]::ReadAllBytes((Resolve-Path .\codesign.pfx).Path)) | Set-Content -NoNewline .\codesign.pfx.b64
+```
+
+Cargue ambos secretos del repositorio con GitHub CLI (lee el valor por entrada estándar o prompt, nunca por la línea de comandos) y elimine después los archivos locales y el certificado del almacén:
+
+```powershell
+Get-Content -Raw .\codesign.pfx.b64 | gh secret set CODESIGN_PFX_BASE64 -R GeboArt-Dev/Equipo-Dev
+gh secret set CODESIGN_PFX_PASSWORD -R GeboArt-Dev/Equipo-Dev   # solicita el valor
+Remove-Item .\codesign.pfx, .\codesign.pfx.b64
+Remove-Item "Cert:\CurrentUser\My\$($cert.Thumbprint)" -DeleteKey
+```
+
+Antes de borrarlo del disco, guarde el `.pfx` y su contraseña en un gestor de contraseñas (copia fuera de línea) y no deje ninguna copia en disco. Renovar el certificado cambia la huella, que se publica en las notas de cada release.
 
 #### Desde un clon local (desarrollo)
 

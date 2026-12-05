@@ -1,6 +1,6 @@
 {
   "name": "equipo-dev",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "description": "Equipo de desarrollo de software multi-IA con subagentes",
   "type": "module",
   "scripts": {

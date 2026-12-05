@@ -1,10 +1,10 @@
 # 🚀 equipo-dev
 
-[![Version](https://img.shields.io/badge/version-0.9.0-blue.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.9.1-blue.svg)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D18.0.0-brightgreen.svg)](https://nodejs.org/)
 [![Multi-AI Architecture](https://img.shields.io/badge/Multi--AI-Claude%20Code%20%7C%20Antigravity%20%7C%20Cursor%20%7C%20Copilot%20%7C%20Codex-orange.svg)](docs/adr/001-reestructuracion-multi-ai.md)
-[![Tests Passing](https://img.shields.io/badge/tests-102%20passed-success.svg)](tests/)
+[![Tests Passing](https://img.shields.io/badge/tests-113%20passed-success.svg)](tests/)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/GeboArt-Dev/Equipo-Dev/pulls)
 
 **An autonomous, multi-role software development team of AI subagents for your coding workspace.**  
@@ -221,22 +221,67 @@ To update: `claude plugin marketplace update equipo-dev` and then `claude plugin
 
 #### Alternative: direct download from the release
 
-Download [`equipo-dev-claude-code-v0.9.0.zip`](https://github.com/GeboArt-Dev/Equipo-Dev/releases/download/v0.9.0/equipo-dev-claude-code-v0.9.0.zip) (with its `.sha256`) and an installer from the [latest release](https://github.com/GeboArt-Dev/Equipo-Dev/releases/latest). The installer verifies SHA256, extracts to `~/.equipo-dev/marketplace/<version>`, validates, registers the marketplace and installs the plugin at `user` scope:
+Download [`equipo-dev-claude-code-v0.9.1.zip`](https://github.com/GeboArt-Dev/Equipo-Dev/releases/download/v0.9.1/equipo-dev-claude-code-v0.9.1.zip) (with its `.sha256`) and an installer from the [latest release](https://github.com/GeboArt-Dev/Equipo-Dev/releases/latest). The installer verifies SHA256, extracts to `~/.equipo-dev/marketplace/<version>`, validates, registers the marketplace and installs the plugin at `user` scope:
 
 ```powershell
 # Windows (PowerShell)
-.\install-claude.ps1 -Version 0.9.0
+.\install-claude.ps1 -Version 0.9.1
 # or with the downloaded file (expects <zip>.sha256 next to it)
-.\install-claude.ps1 -Version 0.9.0 -ZipPath .\equipo-dev-claude-code-v0.9.0.zip
+.\install-claude.ps1 -Version 0.9.1 -ZipPath .\equipo-dev-claude-code-v0.9.1.zip
 ```
 
 ```bash
 # macOS / Linux (requires unzip and jq or node)
-sh install-claude.sh --version 0.9.0
-sh install-claude.sh --version 0.9.0 --zip ./equipo-dev-claude-code-v0.9.0.zip
+sh install-claude.sh --version 0.9.1
+sh install-claude.sh --version 0.9.1 --zip ./equipo-dev-claude-code-v0.9.1.zip
 ```
 
 Omit the version to install the [latest release](https://github.com/GeboArt-Dev/Equipo-Dev/releases/latest). Only one origin named `equipo-dev` can exist: if you already added the GitHub marketplace, remove it first or keep using it.
+
+#### Verify the download (integrity, signature and provenance)
+
+Each release publishes `equipo-dev-claude-code-v<version>.zip`, its `.sha256`, `install-claude.ps1`, `install-claude.sh` and the public certificate `equipo-dev-codesign.cer`. All of them carry a GitHub build provenance attestation, and `install-claude.ps1` is also Authenticode-signed.
+
+```bash
+# Provenance (GitHub CLI): proves the file was built by this repository's release workflow
+gh attestation verify install-claude.ps1 -R GeboArt-Dev/Equipo-Dev
+gh attestation verify equipo-dev-claude-code-v0.9.1.zip -R GeboArt-Dev/Equipo-Dev
+gh attestation verify install-claude.sh -R GeboArt-Dev/Equipo-Dev
+```
+
+```powershell
+# Authenticode signature of the Windows installer
+Get-AuthenticodeSignature .\install-claude.ps1 | Format-List Status, SignerCertificate
+# Compare the signer thumbprint with the one in the release notes and in the published certificate
+(New-Object System.Security.Cryptography.X509Certificates.X509Certificate2 (Resolve-Path .\equipo-dev-codesign.cer).Path).Thumbprint
+(Get-AuthenticodeSignature .\install-claude.ps1).SignerCertificate.Thumbprint
+```
+
+The certificate is self-signed, so Windows reports the status as `UnknownError`/`NotTrusted` and may show "Unknown publisher": this is expected. What matters is that the signer thumbprint equals the one in the `.cer` and the release notes, and that the status is not `HashMismatch` or `NotSigned`. The real guarantee is the provenance attestation (`gh attestation verify`); the signature adds tamper detection for the script itself. Do not add the certificate to your trusted roots unless you accept that trade-off.
+
+#### Maintainers: code-signing certificate and secrets
+
+The release workflow refuses to publish when the signing secrets are missing. Create the certificate once, from PowerShell on a trusted machine:
+
+```powershell
+$cert = New-SelfSignedCertificate -Type CodeSigningCert -Subject 'CN=GeboArt.Dev' `
+  -CertStoreLocation Cert:\CurrentUser\My -HashAlgorithm SHA256 -KeyAlgorithm RSA -KeyLength 3072 `
+  -KeyExportPolicy Exportable -NotAfter (Get-Date).AddYears(3)
+$password = Read-Host -AsSecureString 'PFX password'
+Export-PfxCertificate -Cert $cert -FilePath .\codesign.pfx -Password $password | Out-Null
+[Convert]::ToBase64String([IO.File]::ReadAllBytes((Resolve-Path .\codesign.pfx).Path)) | Set-Content -NoNewline .\codesign.pfx.b64
+```
+
+Load both repository secrets with the GitHub CLI (it reads the value from stdin/prompt, never from the command line), then delete the local files and the certificate from the store:
+
+```powershell
+Get-Content -Raw .\codesign.pfx.b64 | gh secret set CODESIGN_PFX_BASE64 -R GeboArt-Dev/Equipo-Dev
+gh secret set CODESIGN_PFX_PASSWORD -R GeboArt-Dev/Equipo-Dev   # prompts for the value
+Remove-Item .\codesign.pfx, .\codesign.pfx.b64
+Remove-Item "Cert:\CurrentUser\My\$($cert.Thumbprint)" -DeleteKey
+```
+
+Before deleting it from disk, store the `.pfx` and its password in a password manager (keep the backup offline), and do not leave a copy on disk. Renewing the certificate changes the thumbprint, which is published in each release's notes.
 
 #### From a local clone (development)
 

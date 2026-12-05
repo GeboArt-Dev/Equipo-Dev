@@ -7,6 +7,23 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.
 
 ---
 
+## [0.9.1] - 2026-12-04
+
+### Añadido
+- **Instalador firmado**: el workflow de release firma con Authenticode `install-claude.ps1` en un runner Windows con un certificado autofirmado `CN=GeboArt.Dev` (digest SHA256, sello de tiempo DigiCert) y verifica la huella del firmante, el sello de tiempo y que el contenido del script no cambió. El certificado público se publica como `equipo-dev-codesign.cer`; su huella y SHA256 figuran en las notas del release.
+- **Atestaciones de procedencia**: el ZIP, su `.sha256`, ambos instaladores y el `.cer` se atestan con `actions/attest-build-provenance`. Verifique con `gh attestation verify <archivo> -R GeboArt-Dev/Equipo-Dev`.
+- **Documentación**: sección de verificación de la descarga para usuarios y de creación del certificado y secretos para mantenedores (README y README.es).
+- **Tests**: contrato estático de la firma, manejo de secretos, atestación y documentación en `tests/release.test.mjs`.
+
+### Cambiado
+- Workflow de release dividido en tres jobs con permisos mínimos: `build` (solo lectura, tests y artefactos), `sign` (Windows, custodia los secretos de firma) y `publish` (atestación, release y retención). El release falla, y no se publica nada, si faltan `CODESIGN_PFX_BASE64` o `CODESIGN_PFX_PASSWORD`.
+- Acciones actualizadas a versiones con Node 24 fijadas por SHA de commit: `actions/checkout` v7.0.1 y `actions/setup-node` v7.2.0.
+- La versión pasa a 0.9.1.
+
+**Qué significa esta versión**: comercialmente, una distribución más confiable para usuarios finales; metodológicamente, sin cambios en el flujo del equipo; técnicamente, una cadena de suministro firmada y atestada para los scripts del release (autofirmado: la garantía real es la atestación).
+
+---
+
 ## [0.9.0] - 2026-12-03
 
 ### Agregado

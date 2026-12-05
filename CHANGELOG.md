@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.9.1] - 2026-12-04
+
+### Added
+- **Signed installer**: the release workflow Authenticode-signs `install-claude.ps1` on a Windows runner with a self-signed `CN=GeboArt.Dev` certificate (SHA256 digest, DigiCert timestamp) and verifies the signer thumbprint, the timestamp and that the script content is unchanged. The public certificate is published as `equipo-dev-codesign.cer`; its thumbprint and SHA256 appear in the release notes.
+- **Build provenance attestations**: the ZIP, its `.sha256`, both installers and the `.cer` are attested with `actions/attest-build-provenance`. Verify with `gh attestation verify <file> -R GeboArt-Dev/Equipo-Dev`.
+- **Documentation**: download verification section for users and certificate/secret setup for maintainers (README and README.es).
+- **Tests**: static contract of the signing, secrets handling, attestation and documentation in `tests/release.test.mjs`.
+
+### Changed
+- Release workflow split into three jobs with minimal permissions: `build` (read-only, tests and artifacts), `sign` (Windows, holds the signing secrets) and `publish` (attestation, release and retention). The release fails, and nothing is published, when `CODESIGN_PFX_BASE64` or `CODESIGN_PFX_PASSWORD` are missing.
+- Actions updated to Node 24 versions pinned by commit SHA: `actions/checkout` v7.0.1 and `actions/setup-node` v7.2.0.
+- Version is now 0.9.1.
+
+**What this version means**: commercially, a more trustworthy distribution for end users; methodologically, no change to the team workflow; technically, a signed and attested supply chain for the release scripts (self-signed: the real guarantee is the attestation).
+
+---
+
 ## [0.9.0] - 2026-12-03
 
 ### Added
