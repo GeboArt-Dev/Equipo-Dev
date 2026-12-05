@@ -173,6 +173,7 @@ jobs:
       attestations: write
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
       TAG: ${{ github.ref_name }}
       SIGN_THUMBPRINT: ${{ needs.sign.outputs.thumbprint }}
       SIGN_CER_SHA256: ${{ needs.sign.outputs.cer_sha256 }}

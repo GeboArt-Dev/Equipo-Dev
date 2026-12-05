@@ -349,6 +349,15 @@ test('workflow: attest-build-provenance fijado por SHA cubre ZIP, sha256, instal
   assert.match(workflow, /^permissions:\n  contents: read$/m)
 })
 
+test('workflow: el job publish (sin checkout) fija GH_REPO a nivel de job para todos los comandos gh', () => {
+  const publish = jobBlock('publish')
+  assert.doesNotMatch(publish, /actions\/checkout/, 'publish no debe depender de un checkout')
+  const header = publish.slice(0, publish.indexOf('steps:'))
+  assert.match(header, /^\s+env:\n(?:\s+\w+: .*\n)*?\s+GH_REPO: \$\{\{ github\.repository \}\}\s*$/m)
+  assert.ok(/\bgh (release|attestation) /.test(publish))
+  assert.doesNotMatch(publish.replace(/^\s*printf .*$/gm, ''), /(^|[\s;|&(])git\s/m, 'publish no debe invocar git')
+})
+
 test('workflow: todas las acciones externas están fijadas por SHA de 40 caracteres', () => {
   const uses = workflow.split(/\r?\n/).filter(line => /^\s*(- )?uses:/.test(line))
   assert.ok(uses.length >= 7)
