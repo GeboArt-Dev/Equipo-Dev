@@ -3,7 +3,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
 
-export const SKILLS = { feature: 'equipo-dev-feature', dev: 'equipo-dev-dev', devfix: 'equipo-dev-devfix', 'dev-rules': 'equipo-dev-dev-rules', 'dev-report': 'equipo-dev-dev-report', 'equipo-reiniciar': 'equipo-dev-team-reset' }
+export const SKILLS = { feature: 'equipo-dev-feature', dev: 'equipo-dev-dev', devfix: 'equipo-dev-devfix', 'dev-rules': 'equipo-dev-dev-rules', 'dev-report': 'equipo-dev-dev-report', 'equipo-reiniciar': 'equipo-dev-team-reset', 'release-notes': 'equipo-dev-release-notes' }
 export const ROLES = ['architect', 'backend-dev', 'code-reviewer', 'frontend-dev', 'product-owner', 'qa-engineer', 'ux-designer']
 const PACKAGE = 'equipo-dev-codex'
 const META = '.equipo-dev-install'
@@ -95,6 +95,13 @@ function generateCodex(root, parseFrontmatter) {
       text = text.replace('`dev-rules`', '[equipo-dev-dev-rules](../equipo-dev-dev-rules/SKILL.md)')
     }
     files.set(`${name}/SKILL.md`, `---\nname: ${name}\ndescription: ${JSON.stringify(`Equipo Dev en Codex: selecciona explícitamente ${name}. ${attributes.description}`.replace(/\/feature|\/dev-report|\/fix/g, name))}\n---\n${text}`)
+  }
+  for (const sub of ['references', 'scripts']) {
+    const dir = path.join(root, 'src/skills/release-notes', sub)
+    for (const name of fs.readdirSync(safePath(dir)).sort()) {
+      const raw = fs.readFileSync(safePath(path.join(dir, name)), 'utf8')
+      files.set(`equipo-dev-release-notes/${sub}/${name}`, name.endsWith('.md') ? transform(raw) : raw.replace(/\r\n/g, '\n'))
+    }
   }
   for (const role of ROLES) {
     const source = path.join(root, 'src/agents', `${role}.md`)

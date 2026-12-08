@@ -7,6 +7,25 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.
 
 ---
 
+## [0.10.0] - 2026-12-07
+
+### Añadido
+- **Release Notes Writer**: nuevo skill `release-notes` y comando `/release-notes` que distinguen dos audiencias (`tecnica` y `usuario`) y redactan notas para usuario final con la cabecera fija `Versión X.Y.Z` y las categorías `✅ Corregido`, `✨ Mejorado`, `🆕 Nuevo`, `⚡ Optimizado`. Resuelve proyecto destino, audiencia, versión y rango, y guarda cada nota en el vault del proyecto.
+- **Validador determinista**: `src/skills/release-notes/scripts/` incluye un módulo puro (`nota-usuario.mjs`), un cargador de configuración del vault de solo lectura (`config-proyecto.mjs`) y un CLI sin dependencias (`validar-nota.mjs`) con los subcomandos `validar` y `escanear`, 14 reglas editoriales y códigos de salida 0 a 5. El modo `--ci` aplica solo las reglas base y nunca lee el vault.
+- **Lista privada de términos por proyecto**: vive solo en el vault, en `Proyectos/<Proyecto>/Release Notes/` (`exportable: false`), aislada entre proyectos y nunca copiada al repositorio.
+- **Regla obligatoria para todos los roles**: nueva sección "Comunicación para usuario final" en `dev-rules`, más reglas condensadas en las plantillas de Copilot y Cursor; el skill se registra en Codex (`equipo-dev-release-notes`, con sus referencias y scripts) y llega a las demás plataformas por el build existente. Prompt sugerido añadido al manifiesto.
+- **Tests**: `tests/release-notes.test.mjs` cubre cada regla con casos que pasan y que fallan, los códigos de salida del CLI, la configuración, `escanear`, la distribución y el contrato del workflow de release.
+
+### Cambiado
+- Workflow de release: el job `build` bloquea el release si `notas-de-version/v<versión>.md` falta o es inválida (validador en modo `--ci`); la entrada del CHANGELOG pasa a ser solo una compuerta. El job `publish` compone el texto del release como la nota de usuario seguida del bloque de integridad como pie técnico delimitado por `<!-- pie-tecnico:inicio -->` y `<!-- pie-tecnico:fin -->`, con un enlace al historial técnico.
+- El procedimiento de exportación de `dev-rules` excluye las notas marcadas `exportable: false`.
+- Codex instala ahora siete skills (19 recursos); las listas de verificación de los hosts reportan ocho skills.
+- La versión pasa a 0.10.0.
+
+**Qué significa esta versión**: comercialmente, una comunicación de versiones que habla el idioma del usuario final; metodológicamente, una sola regla editorial y un solo validador compartidos por todos los roles, proyectos y plataformas, con compuerta bloqueante en este repositorio; técnicamente, un validador Node.js 22 sin dependencias con salida determinista, términos privados solo en el vault y un contrato de CI.
+
+---
+
 ## [0.9.1] - 2026-12-04
 
 ### Añadido

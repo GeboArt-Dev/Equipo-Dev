@@ -1,6 +1,6 @@
 {
   "name": "equipo-dev",
-  "version": "0.9.1",
+  "version": "0.10.0",
   "description": "Equipo de desarrollo de software con subagentes especializados, flujos /feature, /dev y /devfix, aprobaciones del dueño y panel en vivo.",
   "author": {
     "name": "GeboArt.Dev"

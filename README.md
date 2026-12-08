@@ -1,6 +1,6 @@
 # 🚀 equipo-dev
 
-[![Version](https://img.shields.io/badge/version-0.9.1-blue.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.10.0-blue.svg)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D18.0.0-brightgreen.svg)](https://nodejs.org/)
 [![Multi-AI Architecture](https://img.shields.io/badge/Multi--AI-Claude%20Code%20%7C%20Antigravity%20%7C%20Cursor%20%7C%20Copilot%20%7C%20Codex-orange.svg)](docs/adr/001-reestructuracion-multi-ai.md)
@@ -204,7 +204,7 @@ Then copy the folder `dist/antigravity/equipo-dev` to the appropriate path:
 1. Open your Antigravity IDE / VS Code.
 2. Open the Command Palette (`Ctrl+Shift+P` on Windows/Linux, `Cmd+Shift+P` on macOS).
 3. Run: **`Developer: Reload Window`**.
-4. The `/feature`, `/devfix`, `/dev-report`, and `/equipo-reiniciar` skills, as well as the subagents, are now active.
+4. The `/feature`, `/devfix`, `/dev-report`, `/release-notes`, and `/equipo-reiniciar` skills, as well as the subagents, are now active.
 
 ---
 
@@ -221,19 +221,19 @@ To update: `claude plugin marketplace update equipo-dev` and then `claude plugin
 
 #### Alternative: direct download from the release
 
-Download [`equipo-dev-claude-code-v0.9.1.zip`](https://github.com/GeboArt-Dev/Equipo-Dev/releases/download/v0.9.1/equipo-dev-claude-code-v0.9.1.zip) (with its `.sha256`) and an installer from the [latest release](https://github.com/GeboArt-Dev/Equipo-Dev/releases/latest). The installer verifies SHA256, extracts to `~/.equipo-dev/marketplace/<version>`, validates, registers the marketplace and installs the plugin at `user` scope:
+Download [`equipo-dev-claude-code-v0.10.0.zip`](https://github.com/GeboArt-Dev/Equipo-Dev/releases/download/v0.10.0/equipo-dev-claude-code-v0.10.0.zip) (with its `.sha256`) and an installer from the [latest release](https://github.com/GeboArt-Dev/Equipo-Dev/releases/latest). The installer verifies SHA256, extracts to `~/.equipo-dev/marketplace/<version>`, validates, registers the marketplace and installs the plugin at `user` scope:
 
 ```powershell
 # Windows (PowerShell)
-.\install-claude.ps1 -Version 0.9.1
+.\install-claude.ps1 -Version 0.10.0
 # or with the downloaded file (expects <zip>.sha256 next to it)
-.\install-claude.ps1 -Version 0.9.1 -ZipPath .\equipo-dev-claude-code-v0.9.1.zip
+.\install-claude.ps1 -Version 0.10.0 -ZipPath .\equipo-dev-claude-code-v0.10.0.zip
 ```
 
 ```bash
 # macOS / Linux (requires unzip and jq or node)
-sh install-claude.sh --version 0.9.1
-sh install-claude.sh --version 0.9.1 --zip ./equipo-dev-claude-code-v0.9.1.zip
+sh install-claude.sh --version 0.10.0
+sh install-claude.sh --version 0.10.0 --zip ./equipo-dev-claude-code-v0.10.0.zip
 ```
 
 Omit the version to install the [latest release](https://github.com/GeboArt-Dev/Equipo-Dev/releases/latest). Only one origin named `equipo-dev` can exist: if you already added the GitHub marketplace, remove it first or keep using it.
@@ -245,7 +245,7 @@ Each release publishes `equipo-dev-claude-code-v<version>.zip`, its `.sha256`, `
 ```bash
 # Provenance (GitHub CLI): proves the file was built by this repository's release workflow
 gh attestation verify install-claude.ps1 -R GeboArt-Dev/Equipo-Dev
-gh attestation verify equipo-dev-claude-code-v0.9.1.zip -R GeboArt-Dev/Equipo-Dev
+gh attestation verify equipo-dev-claude-code-v0.10.0.zip -R GeboArt-Dev/Equipo-Dev
 gh attestation verify install-claude.sh -R GeboArt-Dev/Equipo-Dev
 ```
 
@@ -303,11 +303,11 @@ claude plugin install equipo-dev@equipo-dev-local --scope user
 
 If `equipo-dev@synced` or another active origin appears, installation stops with `origin-conflict`. Choose whether to keep/update that account-managed copy, or explicitly disable it in Claude's manager before installing the local origin. Mandatory organizational plugins require administrator action. Legacy manual copies are preserved; copying into `.claude/plugins` does not register an update. No credentials, policies or automatic-update preferences are changed.
 
-In the official extension, open `/plugins`, verify origin/version, then `/reload-plugins` or start a new session. Verify seven skills (`feature`, `dev`, `devfix`, `dev-report`, `team-reset`, `dev-rules`, `memoria-setup`), seven agents, run the documentary `dev-report` and confirm `devfix` is discoverable without requesting a fictitious repair. Validate the side panel separately. A CLI registration is not proof that an open conversation loaded it.
+In the official extension, open `/plugins`, verify origin/version, then `/reload-plugins` or start a new session. Verify eight skills (`feature`, `dev`, `devfix`, `dev-report`, `team-reset`, `dev-rules`, `memoria-setup`, `release-notes`), seven agents, run the documentary `dev-report` and confirm `devfix` is discoverable without requesting a fictitious repair. Validate the side panel separately. A CLI registration is not proof that an open conversation loaded it.
 
 ### 2b. VS Code Agent Plugins
 
-This is a different host from the official Claude extension. It requires VS Code with Agent Plugins 1.0 and the experimental `chat.pluginLocations` setting. It receives seven skills and seven `.agent.md` agents; Claude's TSX panel/hooks/types are intentionally absent. Models and permissions come from the host.
+This is a different host from the official Claude extension. It requires VS Code with Agent Plugins 1.0 and the experimental `chat.pluginLocations` setting. It receives eight skills and seven `.agent.md` agents; Claude's TSX panel/hooks/types are intentionally absent. Models and permissions come from the host.
 
 ```bash
 node scripts/host-plugins.mjs diagnose --host vscode-agent --json
@@ -375,7 +375,7 @@ node scripts/build.mjs --target codex
 node scripts/build.mjs --target codex --install
 ```
 
-Output: `dist/codex/equipo-dev/`. Installation manages six folders in `.agents/skills` under Node.js `os.homedir()` (normally `%USERPROFILE%\.agents\skills` on Windows), plus `.equipo-dev-install` metadata. It does not edit Codex configuration, credentials, project instructions or unprefixed skills. Use the installer instead of manual copying to preserve ownership tracking.
+Output: `dist/codex/equipo-dev/`. Installation manages seven folders in `.agents/skills` under Node.js `os.homedir()` (normally `%USERPROFILE%\.agents\skills` on Windows), plus `.equipo-dev-install` metadata. It does not edit Codex configuration, credentials, project instructions or unprefixed skills. Use the installer instead of manual copying to preserve ownership tracking.
 
 | Skill | Purpose |
 |---|---|
@@ -385,7 +385,7 @@ Output: `dist/codex/equipo-dev/`. Installation manages six folders in `.agents/s
 | `equipo-dev-dev-report` | Reports inspected artifacts, approvals and pending validation in text. |
 | `equipo-dev-team-reset` | Explains that there is no persistent panel to reset; preserves documents. |
 
-Check all six names in the client's skill selector; restart if needed. Select `equipo-dev-feature` or `equipo-dev-devfix` explicitly (CLI/IDE may expose `$equipo-dev-feature` or `/skills`; syntax depends on the host). Installation success confirms files, not recognition. In a disposable project, request a small feature, check its spec approval pause, then select `equipo-dev-dev-report` and verify approval is pending. These functional checks are required before certifying a client.
+Check all seven names in the client's skill selector; restart if needed. Select `equipo-dev-feature` or `equipo-dev-devfix` explicitly (CLI/IDE may expose `$equipo-dev-feature` or `/skills`; syntax depends on the host). Installation success confirms files, not recognition. In a disposable project, request a small feature, check its spec approval pause, then select `equipo-dev-dev-report` and verify approval is pending. These functional checks are required before certifying a client.
 
 The seven Markdown roles live in `equipo-dev-feature/references/agents`; they are not registered native agents. Models, tools and permissions come from the host. Without authorized delegation, feature execution pauses before the affected role; reporting remains available. UX needs external `ui-ux-pro-max` and Python 3, neither installed by this package; features without UI skip UX. Codex has no package hooks or live panel.
 
@@ -501,6 +501,21 @@ Clean the session history before starting a completely fresh feature:
 ```text
 /equipo-reiniciar
 ```
+
+### 6. Release Notes (`/release-notes`)
+Writes release notes for the right audience: `tecnica` (developers, project changelog format) or `usuario` (non-technical end users). The user note uses `Versión X.Y.Z` and only the categories `✅ Corregido`, `✨ Mejorado`, `🆕 Nuevo` and `⚡ Optimizado` (in that order, empty ones omitted), translates each change into its benefit, and must pass a deterministic validator before delivery. The rule is also applied automatically whenever any role writes user-facing release notes, and it is available on all six platforms.
+
+```text
+/release-notes --audiencia usuario --proyecto "Proyecto X" 1.4.0
+```
+
+Validate a note from a script or CI (exit codes: 0 valid, 1 invalid, 2 usage, 3 note not found, 4 vault unavailable, 5 invalid config):
+
+```bash
+node src/skills/release-notes/scripts/validar-nota.mjs validar --archivo notas-de-version/v0.10.0.md --version 0.10.0 --audiencia usuario --ci
+```
+
+Per-project settings and the private term list live only in the vault (`Proyectos/<Project>/Release Notes/`), never in the repo. Releases of this repository are published from `notas-de-version/v<version>.md` and are blocked when the note is missing or invalid; the technical history stays in the changelog.
 
 ---
 

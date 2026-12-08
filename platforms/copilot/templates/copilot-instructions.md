@@ -32,6 +32,12 @@ Circuito técnico directo para bugs, excepciones y regresiones (`/fix <descripci
 - Si Obsidian no responde: avisar al dueño y no escribir documentación hasta resolverlo.
 - Exportar al repo solo bajo pedido del dueño: copia de solo lectura a `docs/` con fecha y origen (no se edita en el repo, se modifica en el vault y se vuelve a exportar).
 
+## Comunicación para usuario final
+- Al redactar notas de versión, changelogs para usuarios, comunicados de despliegue o novedades, aplica la regla editorial del skill `release-notes` (no aplica a CHANGELOG técnico, ADR, QA ni Fix).
+- Formato: cabecera `Versión X.Y.Z`; categorías `✅ Corregido`, `✨ Mejorado`, `🆕 Nuevo`, `⚡ Optimizado` en ese orden; secciones vacías omitidas; cada punto de 1 o 2 líneas de 120 caracteres como máximo.
+- Prohibido en la nota de usuario: nombres de clases, tablas, endpoints, métodos, stack traces, excepciones, tickets y los términos GitHub, Pull Request, Commit y Patch.
+- Procedimiento obligatorio: redactar, ejecutar `validar-nota.mjs` (skill `release-notes`), reescribir hasta 0 infracciones y entregar; nunca entregues una nota de usuario inválida. La lista privada de términos vive solo en el vault del proyecto.
+
 ## Reglas de Ejecución y Seguridad
 - Salvaguardas críticas inviolables en ambos modos y flujos: Nunca realices `git commit` ni `git push` sin autorización explícita del dueño; jamás ejecutes comandos destructivos sin confirmación humana previa.
 - Sigue siempre las convenciones de código y el stack especificado en el proyecto.

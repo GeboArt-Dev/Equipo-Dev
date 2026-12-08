@@ -58,17 +58,18 @@ jobs:
       - name: Build release artifacts
         run: npm run release:artifacts
 
-      - name: Extract release notes from CHANGELOG
+      - name: Verify CHANGELOG entry exists (gate only)
         run: |
-          awk -v v="$VERSION" '
-            index($0, "## [" v "]") == 1 { found = 1; next }
-            found && index($0, "## [") == 1 { exit }
-            found { print }
-          ' CHANGELOG.md > dist/release/release-notes.md
-          if [ ! -s dist/release/release-notes.md ]; then
+          if ! awk -v v="$VERSION" 'index($0, "## [" v "]") == 1 { found = 1 } END { exit !found }' CHANGELOG.md; then
             echo "CHANGELOG.md no contiene una entrada para $VERSION." >&2
             exit 1
           fi
+
+      - name: Validate user release note (blocking)
+        run: |
+          NOTE="notas-de-version/v${VERSION}.md"
+          node src/skills/release-notes/scripts/validar-nota.mjs validar --archivo "$NOTE" --version "$VERSION" --audiencia usuario --ci
+          cp "$NOTE" dist/release/release-notes.md
 
       - name: Upload unsigned artifacts
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -205,11 +206,14 @@ jobs:
         run: |
           {
             cat dist/release/release-notes.md
-            printf '\n### Verificacion de integridad y procedencia\n\n'
+            printf '\n<!-- pie-tecnico:inicio -->\n---\n'
+            printf '### Verificacion de integridad y procedencia\n\n'
             printf -- '- `install-claude.ps1` esta firmado con Authenticode (certificado autofirmado `CN=GeboArt.Dev`).\n'
             printf -- '- Huella (thumbprint SHA1): `%s`\n' "$SIGN_THUMBPRINT"
             printf -- '- SHA256 de `equipo-dev-codesign.cer`: `%s`\n' "$SIGN_CER_SHA256"
             printf -- '- Todos los artefactos cuentan con atestacion de procedencia de GitHub: `gh attestation verify <archivo> -R GeboArt-Dev/Equipo-Dev`.\n'
+            printf -- '- Historial tecnico de esta version: https://github.com/GeboArt-Dev/Equipo-Dev/blob/v%s/CHANGELOG.md\n' "$VERSION"
+            printf '<!-- pie-tecnico:fin -->\n'
           } > "$RUNNER_TEMP/notes.md"
 
       - name: Attest build provenance

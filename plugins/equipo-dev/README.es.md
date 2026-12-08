@@ -1,6 +1,6 @@
 # 🚀 equipo-dev
 
-[![Versión](https://img.shields.io/badge/versión-0.9.1-blue.svg)](CHANGELOG.es.md)
+[![Versión](https://img.shields.io/badge/versión-0.10.0-blue.svg)](CHANGELOG.es.md)
 [![Licencia: MIT](https://img.shields.io/badge/Licencia-MIT-blue.svg)](LICENSE)
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D18.0.0-brightgreen.svg)](https://nodejs.org/)
 [![Arquitectura Multi-AI](https://img.shields.io/badge/Multi--AI-Claude%20Code%20%7C%20Antigravity%20%7C%20Cursor%20%7C%20Copilot%20%7C%20Codex-orange.svg)](docs/adr/001-reestructuracion-multi-ai.md)
@@ -219,7 +219,7 @@ Luego copia la carpeta `dist/antigravity/equipo-dev` al directorio correspondien
 1. Abre tu IDE de Antigravity / VS Code.
 2. Abre la paleta de comandos (`Ctrl+Shift+P` en Windows/Linux, `Cmd+Shift+P` en macOS).
 3. Ejecuta: **`Developer: Reload Window`**.
-4. Las habilidades `/feature`, `/devfix`, `/dev-report`, `/equipo-reiniciar` y los subagentes quedarán activos inmediatamente.
+4. Las habilidades `/feature`, `/devfix`, `/dev-report`, `/release-notes`, `/equipo-reiniciar` y los subagentes quedarán activos inmediatamente.
 
 ---
 
@@ -236,19 +236,19 @@ Para actualizar: `claude plugin marketplace update equipo-dev` y luego `claude p
 
 #### Alternativa: descarga directa del release
 
-Descargue [`equipo-dev-claude-code-v0.9.1.zip`](https://github.com/GeboArt-Dev/Equipo-Dev/releases/download/v0.9.1/equipo-dev-claude-code-v0.9.1.zip) (con su `.sha256`) y un instalador desde el [último release](https://github.com/GeboArt-Dev/Equipo-Dev/releases/latest). El instalador verifica SHA256, extrae en `~/.equipo-dev/marketplace/<versión>`, valida, registra el marketplace e instala el plugin en alcance `user`:
+Descargue [`equipo-dev-claude-code-v0.10.0.zip`](https://github.com/GeboArt-Dev/Equipo-Dev/releases/download/v0.10.0/equipo-dev-claude-code-v0.10.0.zip) (con su `.sha256`) y un instalador desde el [último release](https://github.com/GeboArt-Dev/Equipo-Dev/releases/latest). El instalador verifica SHA256, extrae en `~/.equipo-dev/marketplace/<versión>`, valida, registra el marketplace e instala el plugin en alcance `user`:
 
 ```powershell
 # Windows (PowerShell)
-.\install-claude.ps1 -Version 0.9.1
+.\install-claude.ps1 -Version 0.10.0
 # o con el archivo descargado (espera <zip>.sha256 junto a él)
-.\install-claude.ps1 -Version 0.9.1 -ZipPath .\equipo-dev-claude-code-v0.9.1.zip
+.\install-claude.ps1 -Version 0.10.0 -ZipPath .\equipo-dev-claude-code-v0.10.0.zip
 ```
 
 ```bash
 # macOS / Linux (requiere unzip y jq o node)
-sh install-claude.sh --version 0.9.1
-sh install-claude.sh --version 0.9.1 --zip ./equipo-dev-claude-code-v0.9.1.zip
+sh install-claude.sh --version 0.10.0
+sh install-claude.sh --version 0.10.0 --zip ./equipo-dev-claude-code-v0.10.0.zip
 ```
 
 Omita la versión para instalar el [último release](https://github.com/GeboArt-Dev/Equipo-Dev/releases/latest). Solo puede existir un origen llamado `equipo-dev`: si ya agregó el marketplace de GitHub, retírelo primero o siga usándolo.
@@ -260,7 +260,7 @@ Cada release publica `equipo-dev-claude-code-v<versión>.zip`, su `.sha256`, `in
 ```bash
 # Procedencia (GitHub CLI): demuestra que el archivo lo construyó el workflow de release de este repositorio
 gh attestation verify install-claude.ps1 -R GeboArt-Dev/Equipo-Dev
-gh attestation verify equipo-dev-claude-code-v0.9.1.zip -R GeboArt-Dev/Equipo-Dev
+gh attestation verify equipo-dev-claude-code-v0.10.0.zip -R GeboArt-Dev/Equipo-Dev
 gh attestation verify install-claude.sh -R GeboArt-Dev/Equipo-Dev
 ```
 
@@ -318,11 +318,11 @@ claude plugin install equipo-dev@equipo-dev-local --scope user
 
 Si existe `equipo-dev@synced` u otro origen activo, la instalación se detiene con `origin-conflict`. Decide conservar/actualizar el origen de tu cuenta o deshabilitarlo expresamente mediante el gestor de Claude antes de instalar el local. Si una política lo impone, debe intervenir el administrador. Las copias manuales se conservan; copiar a `.claude/plugins` no registra una actualización. No se cambian credenciales, políticas ni preferencias de actualización automática.
 
-En la extensión oficial abre `/plugins`, comprueba origen/versión y ejecuta `/reload-plugins` o inicia otra sesión. Verifica siete skills (`feature`, `dev`, `devfix`, `dev-report`, `team-reset`, `dev-rules`, `memoria-setup`), siete agentes, ejecuta el reporte documental `dev-report` y confirma que `devfix` aparece sin pedir una reparación ficticia. Valida el panel por separado. El registro CLI no prueba qué versión cargó una conversación abierta.
+En la extensión oficial abre `/plugins`, comprueba origen/versión y ejecuta `/reload-plugins` o inicia otra sesión. Verifica ocho skills (`feature`, `dev`, `devfix`, `dev-report`, `team-reset`, `dev-rules`, `memoria-setup`, `release-notes`), siete agentes, ejecuta el reporte documental `dev-report` y confirma que `devfix` aparece sin pedir una reparación ficticia. Valida el panel por separado. El registro CLI no prueba qué versión cargó una conversación abierta.
 
 ### 2b. Plugins de agentes de VS Code
 
-Es un host distinto de la extensión oficial Claude. Requiere VS Code con Agent Plugins 1.0 y el ajuste experimental `chat.pluginLocations`. Recibe siete skills y siete agentes `.agent.md`; no incluye panel, hooks TSX ni tipos de Claude. Modelos y permisos dependen del host.
+Es un host distinto de la extensión oficial Claude. Requiere VS Code con Agent Plugins 1.0 y el ajuste experimental `chat.pluginLocations`. Recibe ocho skills y siete agentes `.agent.md`; no incluye panel, hooks TSX ni tipos de Claude. Modelos y permisos dependen del host.
 
 ```bash
 node scripts/host-plugins.mjs diagnose --host vscode-agent --json
@@ -390,7 +390,7 @@ node scripts/build.mjs --target codex
 node scripts/build.mjs --target codex --install
 ```
 
-Salida: `dist/codex/equipo-dev/`. La instalación administra seis carpetas en `.agents/skills` bajo `os.homedir()` de Node.js (normalmente `%USERPROFILE%\.agents\skills` en Windows), además de metadatos `.equipo-dev-install`. No edita configuración Codex, credenciales, instrucciones del proyecto ni skills sin prefijo. Usa el instalador en vez de copiar manualmente para conservar el registro de propiedad.
+Salida: `dist/codex/equipo-dev/`. La instalación administra siete carpetas en `.agents/skills` bajo `os.homedir()` de Node.js (normalmente `%USERPROFILE%\.agents\skills` en Windows), además de metadatos `.equipo-dev-install`. No edita configuración Codex, credenciales, instrucciones del proyecto ni skills sin prefijo. Usa el instalador en vez de copiar manualmente para conservar el registro de propiedad.
 
 | Skill | Propósito |
 |---|---|
@@ -400,7 +400,7 @@ Salida: `dist/codex/equipo-dev/`. La instalación administra seis carpetas en `.
 | `equipo-dev-dev-report` | Informa en texto artefactos inspeccionados, aprobaciones y validación pendiente. |
 | `equipo-dev-team-reset` | Explica que no hay panel persistente que reiniciar; conserva documentos. |
 
-Comprueba las seis identidades en el selector del cliente; reinícialo si no aparecen. Selecciona explícitamente `equipo-dev-feature` o `equipo-dev-devfix` (CLI/IDE pueden exponer `$equipo-dev-feature` o `/skills`; la sintaxis depende del host). Instalar correctamente acredita archivos, no reconocimiento. En un proyecto desechable, pide una feature pequeña, comprueba su pausa de aprobación de spec y selecciona `equipo-dev-dev-report` para verificar la aprobación pendiente. Estas comprobaciones funcionales son necesarias antes de certificar un cliente.
+Comprueba las siete identidades en el selector del cliente; reinícialo si no aparecen. Selecciona explícitamente `equipo-dev-feature` o `equipo-dev-devfix` (CLI/IDE pueden exponer `$equipo-dev-feature` o `/skills`; la sintaxis depende del host). Instalar correctamente acredita archivos, no reconocimiento. En un proyecto desechable, pide una feature pequeña, comprueba su pausa de aprobación de spec y selecciona `equipo-dev-dev-report` para verificar la aprobación pendiente. Estas comprobaciones funcionales son necesarias antes de certificar un cliente.
 
 Los siete roles Markdown están en `equipo-dev-feature/references/agents`; no son agentes nativos registrados. El host proporciona modelos, herramientas y permisos. Sin delegación autorizada, la feature pausa antes del rol afectado; el reporte sigue disponible. UX necesita la skill externa `ui-ux-pro-max` y Python 3, que el paquete no instala; las features sin UI omiten UX. Codex no tiene hooks del paquete ni panel en vivo.
 
@@ -516,6 +516,21 @@ Limpia el registro de la feature actual para iniciar una completamente nueva:
 ```text
 /equipo-reiniciar
 ```
+
+### 6. Notas de Versión (`/release-notes`)
+Redacta notas de versión para la audiencia correcta: `tecnica` (desarrolladores, formato del changelog del proyecto) o `usuario` (usuarios finales no técnicos). La nota de usuario usa `Versión X.Y.Z` y solo las categorías `✅ Corregido`, `✨ Mejorado`, `🆕 Nuevo` y `⚡ Optimizado` (en ese orden, sin secciones vacías), traduce cada cambio a su beneficio y debe pasar un validador determinista antes de entregarse. La regla también se aplica de forma automática cuando cualquier rol redacta notas para usuarios y está disponible en las seis plataformas.
+
+```text
+/release-notes --audiencia usuario --proyecto "Proyecto X" 1.4.0
+```
+
+Validar una nota desde un script o CI (códigos de salida: 0 válida, 1 inválida, 2 uso incorrecto, 3 nota no encontrada, 4 vault no disponible, 5 configuración inválida):
+
+```bash
+node src/skills/release-notes/scripts/validar-nota.mjs validar --archivo notas-de-version/v0.10.0.md --version 0.10.0 --audiencia usuario --ci
+```
+
+La configuración por proyecto y la lista privada de términos viven solo en el vault (`Proyectos/<Proyecto>/Release Notes/`), nunca en el repo. Los releases de este repositorio se publican desde `notas-de-version/v<versión>.md` y se bloquean si la nota falta o es inválida; el historial técnico permanece en el changelog.
 
 ---
 

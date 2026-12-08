@@ -1,7 +1,7 @@
 {
   "name": "equipo-dev",
   "displayName": "Equipo Dev",
-  "version": "0.9.1",
+  "version": "0.10.0",
   "description": "Equipo de desarrollo de software con subagentes especializados, flujos /feature, /dev y /devfix, aprobaciones del dueño y panel en vivo.",
   "author": {
     "name": "GeboArt.Dev"
@@ -19,6 +19,7 @@
     "/feature reservas de citas online",
     "/feature continuemos con user-authentication",
     "/devfix Cannot read properties of undefined",
-    "/dev-report"
+    "/dev-report",
+    "/release-notes --audiencia usuario --proyecto \"Proyecto X\" 1.4.0"
   ]
 }

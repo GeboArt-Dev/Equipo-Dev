@@ -49,7 +49,15 @@ Circuito técnico directo para corrección de bugs, excepciones en ejecución y 
 - **Consultar siempre**: al empezar cualquier tarea, el orquestador y cada rol consultan la memoria del proyecto y las carpetas compartidas `Decisiones/` y `Aprendizajes/`.
 - **Guardar siempre**: nombre único con prefijo de tipo (`Spec - `, `UX - `, `ADR <NNN> - `, `QA - `, `Fix - `), frontmatter `tags: [<proyecto>, <tipo>]`, enlace `[[<proyecto>]]` y entrada en la nota índice del proyecto. Al terminar, `graph_refresh`.
 - **Cliente Dual de Memoria**: La persistencia se canaliza mediante `vault-client.mjs` (intento REST API 127.0.0.1:27123 + fallback directo a filesystem si la app Obsidian está cerrada y fue autorizado en `.tete360-init.json`). Si el acceso no está autorizado y la API no responde, avisar al dueño.
-- **Exportar al repo solo bajo pedido del dueño**: copiar las notas del proyecto a `docs/` del repo como copia de solo lectura (indicando fecha y origen). Esa copia no se edita; los cambios se hacen en el vault y se vuelve a exportar.
+- **Exportar al repo solo bajo pedido del dueño**: copiar las notas del proyecto a `docs/` del repo como copia de solo lectura (indicando fecha y origen), excluyendo siempre las notas con `exportable: false` en su frontmatter (p. ej. la lista privada de términos de `release-notes`). Esa copia no se edita; los cambios se hacen en el vault y se vuelve a exportar.
+
+## Comunicación para usuario final
+- Si un rol redacta notas de versión, changelogs para usuarios, comunicados de despliegue o novedades de producto, aplica el skill `release-notes` aunque no se haya invocado `/release-notes`.
+- Los artefactos técnicos (CHANGELOG técnico, ADR, QA, Fix) quedan fuera de esta regla.
+- Para usuario final: cabecera `Versión X.Y.Z`, categorías `✅ Corregido`, `✨ Mejorado`, `🆕 Nuevo`, `⚡ Optimizado` en ese orden, secciones vacías omitidas, sin identificadores técnicos, GitHub, Pull Request, Commit, Patch ni tickets, y 1 o 2 líneas de 120 caracteres como máximo por punto.
+- Procedimiento obligatorio: redactar, ejecutar `validar-nota.mjs` del skill, reescribir hasta 0 infracciones y entregar. Nunca entregues una nota de usuario inválida.
+- La lista privada de términos vive solo en el vault del proyecto destino; nunca la copies al repo.
+- Solo el dueño activa el bloqueo en CI de un proyecto de cliente.
 
 ## Contexto del proyecto
 - Leer el {{AGENT_GUIDE_FILE}} del proyecto antes de delegar: su stack, comandos y restricciones son obligatorios para todos los roles y prevalecen sobre estas reglas en lo específico del proyecto.
