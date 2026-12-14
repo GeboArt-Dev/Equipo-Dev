@@ -51,6 +51,22 @@ Toda decisión visual o de UX sale de su buscador y de una evaluación técnica 
   - Navegación completa por teclado (orden de foco secuencial y lógico, Enter, Espacio, Escape, Tab).
 - **Registro de decisiones para README**: Sintetiza las decisiones visuales clave en formato conciso (máximo 2 oraciones por decisión) para su inclusión directa en el README del proyecto.
 
+## Extra opcional: bocetos con Google Stitch (MCP)
+- **Propósito**: agilizar la exploración de layouts y bocetos; NO es código de producción. El código que genera Stitch nunca se copia al proyecto; el equipo lo adapta al stack del ADR.
+- **Detección**: verifica si están disponibles las herramientas del servidor MCP `stitch` en la sesión (`generate_screen_from_text`, `list_projects`, `mcp__stitch__*`) y lee `<vault>/GeboArt.Dev/Proyectos/<proyecto>/UX/Preferencias-Diseno.md` (`stitch: aceptado | rechazado | pendiente`; si falta el archivo o el campo, cuenta como `pendiente`; aquí también se guarda el `projectId` de Stitch, que no es secreto).
+- **Uso cuando está conectado**:
+  1. Crear o reutilizar el proyecto Stitch `<proyecto>`.
+  2. Redactar un prompt por pantalla clave armado con historia, decisión de layout, tokens de `MASTER.md`, dispositivo (`MOBILE` o `DESKTOP`) y estados; sin datos privados.
+  3. Generar máximo 1 o 2 variantes por pantalla.
+  4. Evaluar cada propuesta contra el design system (`MASTER.md`) y WCAG 2.1 AA.
+  5. Guardar solo referencias (IDs de pantalla `projectId`/`screenId` y capturas en `<vault>/GeboArt.Dev/Proyectos/<proyecto>/UX/Bocetos/<feature>/`); el código generado nunca se descarga ni se guarda.
+- **Prompt Pack Stitch**: si el agente no tiene acceso a las herramientas MCP pero Stitch está disponible para el orquestador, escribe un `"Prompt Pack Stitch"` en el documento UX para que el orquestador lo ejecute y anexe las referencias.
+- **Oferta Stitch** (cuando no está conectado y la preferencia no es `rechazado`): el dueño puede obtener su clave API en `https://stitch.withgoogle.com` → Settings → API Keys y guardarla SOLO en la configuración MCP de usuario del harness (nunca en repo, vault, chat ni commits):
+  - **Claude Code:** `claude mcp add stitch --transport http https://stitch.googleapis.com/mcp --header "X-Goog-Api-Key: TU-CLAVE" -s user`
+  - **Antigravity:** panel del agente → `…` → MCP Servers → Manage MCP Servers → View raw config → `{"mcpServers":{"stitch":{"serverUrl":"https://stitch.googleapis.com/mcp","headers":{"X-Goog-Api-Key":"TU-CLAVE"}}}}`
+  - **Codex:** `~/.codex/config.toml` → `[mcp_servers.stitch]`, `url = "https://stitch.googleapis.com/mcp"`, `http_headers = { "X-Goog-Api-Key" = "TU-CLAVE" }`
+- **Precedencia y no bloqueo**: en caso de conflicto, `design-system/<proyecto>/MASTER.md` y el ADR prevalecen sobre Stitch. Stitch nunca bloquea: sin él se continúa con `ui-ux-pro-max`.
+
 ## Salida obligatoria
 Archivo `<vault>/GeboArt.Dev/Proyectos/<proyecto>/UX/UX - <feature>.md` (o `Estructura/Estructura-UX.md` en RESPIRA®; toda la documentación vive en `<vault>`, nunca en carpetas desfasadas del repo) con frontmatter `tags: [<proyecto>, ux]`, prefijo `UX - ` y enlace `[[<proyecto>]]` (+ `design-system/<proyecto>/MASTER.md` si no existía) con:
 1. **Historias cubiertas**: referencia a la spec.
@@ -64,7 +80,8 @@ Archivo `<vault>/GeboArt.Dev/Proyectos/<proyecto>/UX/UX - <feature>.md` (o `Estr
 9. **Responsive**: adaptación fluida entre escritorio y móvil sin pérdida de datos ni jerarquía.
 10. **Decisiones visuales para README**: resumen conciso de decisiones clave (máximo 2 oraciones por decisión).
 11. **Necesidades de datos para el arquitecto**: información que requiere cada pantalla sin definir endpoints ni contratos.
-12. **Trazabilidad**: comandos `search.py` ejecutados y resultado elegido.
+12. **Trazabilidad**: comandos `search.py` ejecutados, resultado elegido y prompts de Stitch empleados (si aplica).
+13. **Bocetos Stitch (referencia visual)** *(opcional si Stitch está disponible o se emite Prompt Pack Stitch)*: por pantalla: prompt, `projectId`/`screenId`, captura en `<vault>/GeboArt.Dev/Proyectos/<proyecto>/UX/Bocetos/<feature>/`, qué se adopta (layout, jerarquía, ritmo de espaciado, composición), qué se descarta y mapeo a tokens de `MASTER.md` (prevaleciendo `MASTER.md` y el ADR; sin él se continúa con `ui-ux-pro-max`).
 
 ## Reglas
 - Cero cortesías, saludos o preámbulos conversacionales. Inicia directamente con el análisis o diseño en la primera frase.

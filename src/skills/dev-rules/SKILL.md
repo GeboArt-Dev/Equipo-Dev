@@ -13,6 +13,13 @@ description: Reglas del equipo de desarrollo (flujo PO → UX → arquitecto →
 - **Modo Continuo / Autónomo (con `--no-pause` o `--auto-approve`)**: Flujo acelerado desatendido donde se omiten las pausas de aprobación intermedia de diseño (Spec y UX + ADR se consideran auto-aprobadas).
   - Regla de supuestos técnicos: Ante dudas o preguntas abiertas no bloqueantes para el negocio, el subagente u orquestador adopta supuestos técnicos razonables y los documenta explícitamente en el artefacto (Spec o ADR) y en la respuesta. Si una ambigüedad es estrictamente bloqueante para el alcance de negocio, el flujo se detiene para pedir aclaración al dueño.
 
+## Modo Total
+- **Activación (`--total`)**: tiene prioridad sobre `--no-pause` y `--auto-approve`. Sustituye las pausas humanas intermedias por el **Protocolo de Decisión** (escucha de 1–3 roles afectados → propuesta de `operations-director` u orquestador raíz → validación de la IA principal), registrando cada decisión `D-n` en `<vault>/GeboArt.Dev/Proyectos/<proyecto>/Decisiones/Acta de Consenso - <slug>.md` y emitiendo `Informe - Ejecucion Total - <slug>.md` al cierre. Si la skill `ejecucion-total` está disponible, cárgala y aplícala.
+- **Salvaguardas inviolables en Modo Total**:
+  - Nivel 3 sigue bloqueante: sin `commit` ni `push` sin autorización explícita del dueño, sin comandos destructivos (`rm`, `drop table`, borrado de datos, migraciones destructivas), sin despliegues a producción y sin gasto real (`> $0`); esas acciones e insumos externos faltantes se documentan en `Pendientes.md`.
+  - Límite estricto de 3 vueltas en QA / Code Review antes de detener esa rama y escalar al dueño.
+  - Prohibido inventar datos del cliente; cero secretos o API keys en repositorio, vault, chat o commits.
+
 ## Flujo obligatorio de Ingeniería de Software (`/dev`)
 1. `product-owner` → `<vault>/GeboArt.Dev/Proyectos/<proyecto>/Specs/Spec - <feature>.md`
 2. ⏸ Pausa: aprobación del dueño (omitida en modo continuo salvo duda bloqueante de negocio).

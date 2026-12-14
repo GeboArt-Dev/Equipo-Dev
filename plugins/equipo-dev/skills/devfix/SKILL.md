@@ -4,7 +4,7 @@ description: "Ejecuta el flujo técnico directo de remediación rápida de Equip
 ---
 # Flujo /devfix — Remediación Técnica Directa
 
-Argumento obligatorio: `<descripción del error, traza de excepción o archivo afectado>`.
+Argumento obligatorio: `[--total]` seguido de `<descripción del error, traza de excepción o archivo afectado>` (el flag `--total` puede aparecer en cualquier posición y se extrae antes de analizar la descripción neta).
 
 Si el argumento no se proporciona o está vacío:
 ```text
@@ -46,6 +46,11 @@ Inspecciona en tiempo de ejecución las herramientas disponibles:
 - **Ejecución Interna (Equipo-Dev y reporte en Obsidian)**: Cero preámbulos, cortesías, ambigüedades ("podría ser X o Y") o explicaciones teóricas. Identifica cuál es el problema exacto (`<archivo>:<línea>`) y resuélvelo de inmediato con su test de regresión y parche mínimo. Si la causa no puede confirmarse con evidencia (traza o test que reproduce el fallo), detén el flujo y repórtalo al dueño en lugar de especular. Se mantiene el 100% de precisión técnica (tipo de excepción, archivo:línea, aserción fallida, vector OWASP) en el handoff Dev ➔ QA ➔ Reviewer y en `Fixes/Fix - <slug>.md`.
 - **Respuesta en el Chat (Vista Dueño/CEO, solo el orquestador)**: No uses tecnicismos innecesarios, ambigüedades ni preámbulos. Ve directo al grano indicando en máximo 10 líneas: **1) Cuál era el problema**, **2) Cómo se resolvió** y **3) Estado de pruebas (QA + Reviewer)**.
 - **Precedencia sobre Context-Folding**: el límite de 10 líneas aplica al reporte final de `/devfix` al dueño; la síntesis de 15 a 25 líneas del Context-Folding rige para el resto de flujos (`/dev`, `/feature`, etc.).
+
+## Modos de Ejecución (`--total`)
+- Si el comando incluye `--total` (insensible a mayúsculas/minúsculas, en cualquier posición), extrae el flag de la descripción neta y emite en la cabecera:
+  `Modo: Total / Consenso (aprobaciones sustituidas por Protocolo de Decisión; Nivel 3 sigue bloqueante)`
+- Cuando exista una decisión técnica abierta (por ejemplo, elegir entre causas raíz candidatas o alternativas de parche con distinto impacto), aplica el **Protocolo de Decisión** (carga la skill `ejecucion-total` si está disponible en TÊTE 360; en standalone: escucha de roles técnicos afectados → decisión del orquestador raíz → validación de la IA principal) y registra la decisión `D-n` en `<vault>/GeboArt.Dev/Proyectos/<proyecto>/Decisiones/Acta de Consenso - <slug>.md` y el cierre en `Informe - Ejecucion Total - <slug>.md`. Nivel 3 (`commit`, `push`, comandos destructivos, despliegue a producción) sigue bloqueante y se deja en `Pendientes.md`.
 
 ## Circuito Técnico Directo (Dev -> QA -> Code Reviewer)
 Este flujo omite estrictamente las etapas de Product Owner, UX Designer y Arquitecto, suprimiendo pausas de diseño y no generando archivos en `Specs/`, `UX/` ni `ADR/`.

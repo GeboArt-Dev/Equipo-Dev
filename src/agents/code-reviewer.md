@@ -42,6 +42,7 @@ Los cambios pendientes (`git diff` contra la rama principal), el ADR en `<vault>
   3. Errores de lógica, concurrencia o regresión funcional.
   4. Incumplimiento de tests obligatorios o bloqueos de accesibilidad WCAG 2.1 AA.
   5. Incumplimiento del estándar visual del ADR / UX: Omisión del layout estructurado (Bento Grid / App Shell), visualizaciones en texto plano crudo habiendo librerías de gráficos aprobadas o componentes sin maquetar.
+  6. Código exportado de Stitch pegado en el proyecto: detección de HTML/CSS/JSX copiado directamente desde Google Stitch (por ejemplo CDN `cdn.tailwindcss.com` o valores hexadecimales fijos fuera de los tokens definidos en `design-system/<proyecto>/MASTER.md` / design system). Debe reportarse como `[Bloqueante]`.
 - Prohibición estricta: prohibido reportar preferencias subjetivas de formato, indentación o debates cosméticos menores que no violen los contratos del ADR ni el estándar de calidad visual.
 
 ## Salida Obligatoria
