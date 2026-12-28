@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.11.0] - 2026-12-28
+
+### Added
+- **Centralized development work rules (SSoT)**: new `src/skills/dev-rules/references/reglas-trabajo-dev.md` unifying communication, team flows, branch conventions, authorship hygiene, test order, database boundaries, session coordination, issue properties and segmented changelogs.
+- **Continuous execution mode (`--total`)**: added to `/dev`, `/feature`, `/devfix` and `dev-rules` so non-critical decisions resolve by role consensus while keeping Level 3 approvals blocking.
+- **Visual design priority**: UX, frontend and review guides prioritize approved visual proposals in Google Stitch before implementation, keeping fallback tooling aligned with the project stack.
+- **Tests**: `tests/dev-work-rules.test.mjs` verifies the single source of truth, role and skill pointers, and template alignment.
+
+### Changed
+- All seven role guides, core skills (`dev-rules`, `dev`, `devfix`, `feature`, `release-notes`), Codex registration (`scripts/codex.mjs`) and editor templates (Cursor, Copilot) now reference `reglas-trabajo-dev.md` without duplicating rules.
+- Updated `tests/approval-control.test.mjs`, `tests/codex.test.mjs` and `tests/fix-skill.test.mjs` to match the centralized rules contract.
+- Version is now 0.11.0.
+
+**What this version means**: commercially, consistent delivery quality and clearer communication across every project; methodologically, one shared playbook governing workflow, visual approval, authorship hygiene and continuous execution; technically, centralized rule files verified by automated tests across all supported targets.
+
+---
+
 ## [0.10.0] - 2026-12-07
 
 ### Added

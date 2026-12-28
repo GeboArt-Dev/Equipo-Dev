@@ -1,6 +1,6 @@
 # 🚀 equipo-dev
 
-[![Version](https://img.shields.io/badge/version-0.10.0-blue.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.11.0-blue.svg)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D18.0.0-brightgreen.svg)](https://nodejs.org/)
 [![Multi-AI Architecture](https://img.shields.io/badge/Multi--AI-Claude%20Code%20%7C%20Antigravity%20%7C%20Cursor%20%7C%20Copilot%20%7C%20Codex-orange.svg)](docs/adr/001-reestructuracion-multi-ai.md)
@@ -221,19 +221,19 @@ To update: `claude plugin marketplace update equipo-dev` and then `claude plugin
 
 #### Alternative: direct download from the release
 
-Download [`equipo-dev-claude-code-v0.10.0.zip`](https://github.com/GeboArt-Dev/Equipo-Dev/releases/download/v0.10.0/equipo-dev-claude-code-v0.10.0.zip) (with its `.sha256`) and an installer from the [latest release](https://github.com/GeboArt-Dev/Equipo-Dev/releases/latest). The installer verifies SHA256, extracts to `~/.equipo-dev/marketplace/<version>`, validates, registers the marketplace and installs the plugin at `user` scope:
+Download [`equipo-dev-claude-code-v0.11.0.zip`](https://github.com/GeboArt-Dev/Equipo-Dev/releases/download/v0.11.0/equipo-dev-claude-code-v0.11.0.zip) (with its `.sha256`) and an installer from the [latest release](https://github.com/GeboArt-Dev/Equipo-Dev/releases/latest). The installer verifies SHA256, extracts to `~/.equipo-dev/marketplace/<version>`, validates, registers the marketplace and installs the plugin at `user` scope:
 
 ```powershell
 # Windows (PowerShell)
-.\install-claude.ps1 -Version 0.10.0
+.\install-claude.ps1 -Version 0.11.0
 # or with the downloaded file (expects <zip>.sha256 next to it)
-.\install-claude.ps1 -Version 0.10.0 -ZipPath .\equipo-dev-claude-code-v0.10.0.zip
+.\install-claude.ps1 -Version 0.11.0 -ZipPath .\equipo-dev-claude-code-v0.11.0.zip
 ```
 
 ```bash
 # macOS / Linux (requires unzip and jq or node)
-sh install-claude.sh --version 0.10.0
-sh install-claude.sh --version 0.10.0 --zip ./equipo-dev-claude-code-v0.10.0.zip
+sh install-claude.sh --version 0.11.0
+sh install-claude.sh --version 0.11.0 --zip ./equipo-dev-claude-code-v0.11.0.zip
 ```
 
 Omit the version to install the [latest release](https://github.com/GeboArt-Dev/Equipo-Dev/releases/latest). Only one origin named `equipo-dev` can exist: if you already added the GitHub marketplace, remove it first or keep using it.
@@ -245,7 +245,7 @@ Each release publishes `equipo-dev-claude-code-v<version>.zip`, its `.sha256`, `
 ```bash
 # Provenance (GitHub CLI): proves the file was built by this repository's release workflow
 gh attestation verify install-claude.ps1 -R GeboArt-Dev/Equipo-Dev
-gh attestation verify equipo-dev-claude-code-v0.10.0.zip -R GeboArt-Dev/Equipo-Dev
+gh attestation verify equipo-dev-claude-code-v0.11.0.zip -R GeboArt-Dev/Equipo-Dev
 gh attestation verify install-claude.sh -R GeboArt-Dev/Equipo-Dev
 ```
 
@@ -512,7 +512,7 @@ Writes release notes for the right audience: `tecnica` (developers, project chan
 Validate a note from a script or CI (exit codes: 0 valid, 1 invalid, 2 usage, 3 note not found, 4 vault unavailable, 5 invalid config):
 
 ```bash
-node src/skills/release-notes/scripts/validar-nota.mjs validar --archivo notas-de-version/v0.10.0.md --version 0.10.0 --audiencia usuario --ci
+node src/skills/release-notes/scripts/validar-nota.mjs validar --archivo notas-de-version/v0.11.0.md --version 0.11.0 --audiencia usuario --ci
 ```
 
 Per-project settings and the private term list live only in the vault (`Proyectos/<Project>/Release Notes/`), never in the repo. Releases of this repository are published from `notas-de-version/v<version>.md` and are blocked when the note is missing or invalid; the technical history stays in the changelog.

@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "version": "0.10.0",
+  "version": "0.11.0",
   "files": {
-    ".claude-plugin/plugin.json": "d90874c23e235b897cd9797030531e4a1d4237352a6edd448753ab92bb2bd327",
+    ".claude-plugin/plugin.json": "ff72eb8018a476ff0d067a6f09cad6f5c2caee1361a695e8816f60feaf3a1add",
     "agents/architect.md": "aba1d6ef3de6795dfc692e831d1a604ec78e0909dbe0f1f9a857c9f61d755b6f",
     "agents/backend-dev.md": "8847ab8d94b8749c759ea9add10bd625b02a190da6f539a81635cc073a1308b1",
     "agents/code-reviewer.md": "deae028ef0797a6477eedf80608d059feeb00d5fdc9ad7009e556c4a47927718",
@@ -13,8 +13,8 @@
     "hooks/hooks.json": "d842d789476d67282d0f04b7e5fdc68a3d981ccec65dd79cfa2d11eed13fb828",
     "hooks/register.tsx": "f4b3d41c31593a2d157dace88fdbc793549b0f5d73303e4bd598d7070f85c480",
     "LICENSE": "cde8f0f70ab284eed5246a98091c00ebb0651fa7d594c283ccaab2d70d87d5f3",
-    "README.es.md": "48dc571343c4b183d0830bdc9d85699ed9946524c60492e7b7eb3aa9a0816b5c",
-    "README.md": "b96c378d9f07a4a60bb2c3b3eff565d13834c96ae643c84f58ae761064fea90d",
+    "README.es.md": "2f820fa80ec60a4b97f3688db088a700c3d446b4b8c4343c5a1300bfce47435c",
+    "README.md": "a28d36eb6ac0edd227ed6abef3469a180828ada7aa22995499563c010e3f978a",
     "scripts/memoria/setup.ps1": "7f33e60267f0c7b6e46780e955f6547600bb0283a14d086dfa4cabe7c1564c6c",
     "scripts/memoria/setup.sh": "4a0718aa2f0bf0d75eb259d780c04b32ef6f47be4c568acc94cf758988d4fc3a",
     "skills/dev-report/SKILL.md": "532bd6514400daaebf2398bd78cd3a342a6a6d7225fbb18afe9610e9723e0387",

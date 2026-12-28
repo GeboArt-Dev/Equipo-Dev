@@ -1,6 +1,6 @@
 # 🚀 equipo-dev
 
-[![Versión](https://img.shields.io/badge/versión-0.10.0-blue.svg)](CHANGELOG.es.md)
+[![Versión](https://img.shields.io/badge/versión-0.11.0-blue.svg)](CHANGELOG.es.md)
 [![Licencia: MIT](https://img.shields.io/badge/Licencia-MIT-blue.svg)](LICENSE)
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D18.0.0-brightgreen.svg)](https://nodejs.org/)
 [![Arquitectura Multi-AI](https://img.shields.io/badge/Multi--AI-Claude%20Code%20%7C%20Antigravity%20%7C%20Cursor%20%7C%20Copilot%20%7C%20Codex-orange.svg)](docs/adr/001-reestructuracion-multi-ai.md)
@@ -236,19 +236,19 @@ Para actualizar: `claude plugin marketplace update equipo-dev` y luego `claude p
 
 #### Alternativa: descarga directa del release
 
-Descargue [`equipo-dev-claude-code-v0.10.0.zip`](https://github.com/GeboArt-Dev/Equipo-Dev/releases/download/v0.10.0/equipo-dev-claude-code-v0.10.0.zip) (con su `.sha256`) y un instalador desde el [último release](https://github.com/GeboArt-Dev/Equipo-Dev/releases/latest). El instalador verifica SHA256, extrae en `~/.equipo-dev/marketplace/<versión>`, valida, registra el marketplace e instala el plugin en alcance `user`:
+Descargue [`equipo-dev-claude-code-v0.11.0.zip`](https://github.com/GeboArt-Dev/Equipo-Dev/releases/download/v0.11.0/equipo-dev-claude-code-v0.11.0.zip) (con su `.sha256`) y un instalador desde el [último release](https://github.com/GeboArt-Dev/Equipo-Dev/releases/latest). El instalador verifica SHA256, extrae en `~/.equipo-dev/marketplace/<versión>`, valida, registra el marketplace e instala el plugin en alcance `user`:
 
 ```powershell
 # Windows (PowerShell)
-.\install-claude.ps1 -Version 0.10.0
+.\install-claude.ps1 -Version 0.11.0
 # o con el archivo descargado (espera <zip>.sha256 junto a él)
-.\install-claude.ps1 -Version 0.10.0 -ZipPath .\equipo-dev-claude-code-v0.10.0.zip
+.\install-claude.ps1 -Version 0.11.0 -ZipPath .\equipo-dev-claude-code-v0.11.0.zip
 ```
 
 ```bash
 # macOS / Linux (requiere unzip y jq o node)
-sh install-claude.sh --version 0.10.0
-sh install-claude.sh --version 0.10.0 --zip ./equipo-dev-claude-code-v0.10.0.zip
+sh install-claude.sh --version 0.11.0
+sh install-claude.sh --version 0.11.0 --zip ./equipo-dev-claude-code-v0.11.0.zip
 ```
 
 Omita la versión para instalar el [último release](https://github.com/GeboArt-Dev/Equipo-Dev/releases/latest). Solo puede existir un origen llamado `equipo-dev`: si ya agregó el marketplace de GitHub, retírelo primero o siga usándolo.
@@ -260,7 +260,7 @@ Cada release publica `equipo-dev-claude-code-v<versión>.zip`, su `.sha256`, `in
 ```bash
 # Procedencia (GitHub CLI): demuestra que el archivo lo construyó el workflow de release de este repositorio
 gh attestation verify install-claude.ps1 -R GeboArt-Dev/Equipo-Dev
-gh attestation verify equipo-dev-claude-code-v0.10.0.zip -R GeboArt-Dev/Equipo-Dev
+gh attestation verify equipo-dev-claude-code-v0.11.0.zip -R GeboArt-Dev/Equipo-Dev
 gh attestation verify install-claude.sh -R GeboArt-Dev/Equipo-Dev
 ```
 
@@ -527,7 +527,7 @@ Redacta notas de versión para la audiencia correcta: `tecnica` (desarrolladores
 Validar una nota desde un script o CI (códigos de salida: 0 válida, 1 inválida, 2 uso incorrecto, 3 nota no encontrada, 4 vault no disponible, 5 configuración inválida):
 
 ```bash
-node src/skills/release-notes/scripts/validar-nota.mjs validar --archivo notas-de-version/v0.10.0.md --version 0.10.0 --audiencia usuario --ci
+node src/skills/release-notes/scripts/validar-nota.mjs validar --archivo notas-de-version/v0.11.0.md --version 0.11.0 --audiencia usuario --ci
 ```
 
 La configuración por proyecto y la lista privada de términos viven solo en el vault (`Proyectos/<Proyecto>/Release Notes/`), nunca en el repo. Los releases de este repositorio se publican desde `notas-de-version/v<versión>.md` y se bloquean si la nota falta o es inválida; el historial técnico permanece en el changelog.
