@@ -50,12 +50,12 @@ Inspecciona en tiempo de ejecución las herramientas disponibles:
 ## Modos de Ejecución (`--total`)
 - Si el comando incluye `--total` (insensible a mayúsculas/minúsculas, en cualquier posición), extrae el flag de la descripción neta y emite en la cabecera:
   `Modo: Total / Consenso (aprobaciones sustituidas por Protocolo de Decisión; Nivel 3 sigue bloqueante)`
-- Cuando exista una decisión técnica abierta (por ejemplo, elegir entre causas raíz candidatas o alternativas de parche con distinto impacto), aplica el **Protocolo de Decisión** (carga la skill `ejecucion-total` si está disponible en TÊTE 360; en standalone: escucha de roles técnicos afectados → decisión del orquestador raíz → validación de la IA principal) y registra la decisión `D-n` en `<vault>/GeboArt.Dev/Proyectos/<proyecto>/Decisiones/Acta de Consenso - <slug>.md` y el cierre en `Informe - Ejecucion Total - <slug>.md`. Nivel 3 (`commit`, `push`, comandos destructivos, despliegue a producción) sigue bloqueante y se deja en `Pendientes.md`.
+- Cuando exista una decisión técnica abierta (por ejemplo, elegir entre causas raíz candidatas o alternativas de parche con distinto impacto), aplica el **Protocolo de Decisión** (carga la skill `ejecucion-total` si está disponible en TÊTE 360; en standalone: escucha de roles técnicos afectados → decisión del orquestador raíz → validación de la IA principal) y registra la decisión `D-n` en `<vault>/GeboArt.Dev/Proyectos/<proyecto>/Decisiones/Acta de Consenso - <slug>.md` y el cierre en `Informe - Ejecucion Total - <slug>.md`. Nivel 3 (`production`, hotfix en `production`, BD `production`, comandos destructivos, releases, sistemas externos) sigue bloqueante y se deja en `Pendientes.md`.
 
 ## Circuito Técnico Directo (Dev -> QA -> Code Reviewer)
 Este flujo omite estrictamente las etapas de Product Owner, UX Designer y Arquitecto, suprimiendo pausas de diseño y no generando archivos en `Specs/`, `UX/` ni `ADR/`.
 
-Antes de empezar, carga la skill `dev-rules` y aplícala.
+Antes de empezar, carga la skill `dev-rules` y aplícala (consulta su SSoT `dev-rules/references/reglas-trabajo-dev.md` para política `development` vs `production`, autoría exclusiva y flujo de hotfix).
 
 ### 1. Asignación y Diagnóstico (Desarrollador)
 - **Despacho inicial**:
@@ -65,7 +65,7 @@ Antes de empezar, carga la skill `dev-rules` y aplícala.
   1. **Análisis de Causa Raíz (RCA)**: Formular una explicación concisa del mecanismo de falla en un máximo de 5 líneas.
   2. **Test automatizado de regresión obligatorio**: Escribir una prueba automatizada que reproduzca el defecto (fallando con el código previo y pasando con el parche).
   3. **Parche mínimo indispensable**: Aplicar la corrección quirúrgica estrictamente necesaria sin modificar contratos mayores ni rediseñar pantallas.
-  - *Regla de desvío funcional*: Si la corrección requiere nuevas interfaces visuales, redefinir esquemas arquitectónicos o crear endpoints no existentes, detén el flujo y sugiere usar `/dev`.
+  - *Regla de desvío funcional o visual*: Si la corrección requiere nuevas interfaces visuales o cambios de UI visibles, escala a `ux-designer` (propuesta visual + Stitch aprobados por el dueño). Si además redefine esquemas arquitectónicos o crea endpoints no existentes, detén el flujo y sugiere usar `/dev`.
 
 ### 2. Validación de No-Regresión (QA Engineer)
 - Convoca a `qa-engineer` pasando el RCA, los archivos modificados y el test de regresión.
@@ -76,4 +76,4 @@ Antes de empezar, carga la skill `dev-rules` y aplícala.
 ### 3. Auditoría de Código y Seguridad (Code Reviewer)
 - Convoca a `code-reviewer` para auditar el parche contra vulnerabilidades OWASP y estándares del proyecto.
 - Si hay bloqueos: devuelve a Dev (máximo 3 vueltas).
-- Si es APROBADO: redacta el reporte en `<vault>/GeboArt.Dev/Proyectos/<proyecto>/Fixes/Fix - <slug>.md` y concluye el flujo.
+- Si es APROBADO: abre PR hacia `development` con `Refs #N` (no `Closes #N`) tras `qa-engineer` + `code-reviewer` (política A3; en caso de **hotfix** en `production`, exige permiso Nivel 3, crea rama solo con el arreglo desde `production` y aplica backport idéntico a `development`). Redacta el reporte en `<vault>/GeboArt.Dev/Proyectos/<proyecto>/Fixes/Fix - <slug>.md` (nunca en el repo ni mencionando IA/Obsidian en commits/PR) y concluye el flujo.

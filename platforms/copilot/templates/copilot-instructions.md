@@ -39,8 +39,10 @@ Circuito técnico directo para bugs, excepciones y regresiones (`/fix <descripci
 - Procedimiento obligatorio: redactar, ejecutar `validar-nota.mjs` (skill `release-notes`), reescribir hasta 0 infracciones y entregar; nunca entregues una nota de usuario inválida. La lista privada de términos vive solo en el vault del proyecto.
 
 ## Reglas de Ejecución y Seguridad
-- Salvaguardas críticas inviolables en ambos modos y flujos: Nunca realices `git commit` ni `git push` sin autorización explícita del dueño; jamás ejecutes comandos destructivos sin confirmación humana previa.
-- Sigue siempre las convenciones de código y el stack especificado en el proyecto.
-- No realices cambios fuera de lo aprobado en la spec y el ADR.
-- Definition of Done: Criterios cubiertos por tests, QA aprobado, sin hallazgos bloqueantes en code review y README con número de versión actualizado (SemVer: `/fix` parche, `/feature` menor) también en `package.json`.
-- Seguridad: Nunca almacenes secretos ni tokens en código, valida toda entrada externa y escala tras 3 fallos consecutivos en QA.
+- **Reglas transversales (SSoT)**: consulta `skills/dev-rules/references/reglas-trabajo-dev.md` antes de trabajar en cualquier issue o cambio.
+- **Salvaguardas críticas inviolables y política `development` vs `production` (A3)**: en `development` se permite `commit`, `push`, PR (`Refs #N`) y merge tras `qa-engineer` + `code-reviewer` aprobados (salvo orden contraria). `production`, hotfix en `production`, BD `production`, datos reales, sistemas externos, comandos destructivos y releases permanecen bloqueados sin autorización explícita del dueño.
+- **UI/UX prioritario (A4)**: todo cambio visual requiere propuesta visual previa y pantallas con Google Stitch aprobadas por el dueño; `ui-ux-pro-max` actúa como apoyo/fallback sin imponer stack ajeno.
+- **Autoría y privacidad (A5)**: autoría exclusiva del usuario del repo; `0` menciones a IA, modelos, agentes, `Co-Authored-By` de IA, bóveda u Obsidian en commits, PRs, issues, ramas, código o docs del repo. Prohibido leer carpetas de otro proyecto.
+- **Novedades y `README.md`**: actualizar archivo de novedades solo si existe (no inventarlo); actualizar `README.md` si existe o sugerir al dueño crearlo si falta; releases solo bajo pedido explícito.
+- Sigue siempre las convenciones de código y el stack especificado en el proyecto; no realices cambios fuera de lo aprobado en la spec y el ADR.
+- Seguridad: nunca almacenes secretos ni tokens en código, valida toda entrada externa, BD `development` escribible solo si el proyecto lo autoriza sin correos/mensajería real, y escala tras 3 fallos consecutivos en QA.

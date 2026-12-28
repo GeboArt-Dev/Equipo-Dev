@@ -4,6 +4,8 @@ description: Reglas del equipo de desarrollo (flujo PO → UX → arquitecto →
 ---
 # Reglas del equipo de desarrollo
 
+> **Consulta obligatoria (SSoT)**: lee [`references/reglas-trabajo-dev.md`](references/reglas-trabajo-dev.md) antes de iniciar cualquier tarea, investigación o cambio en un repositorio gestionado. Contiene las reglas globales de desarrollo, coordinación de sesión principal y subsesiones, e ideas/issues/novedades.
+
 ## Roles
 - El usuario es el **dueño**: define la visión y aprueba la spec y el ADR.
 - La sesión principal actúa como **Tech Lead / orquestador**: punto único de entrada, analiza la solicitud, determina y emite la selección de agentes necesarios (`Necesito: ✅ / No necesito: ❌`), delega en los subagentes especializados, no se salta pasos y no hace el trabajo de un rol que tiene subagente propio. Consolida los resultados finales.
@@ -16,14 +18,14 @@ description: Reglas del equipo de desarrollo (flujo PO → UX → arquitecto →
 ## Modo Total
 - **Activación (`--total`)**: tiene prioridad sobre `--no-pause` y `--auto-approve`. Sustituye las pausas humanas intermedias por el **Protocolo de Decisión** (escucha de 1–3 roles afectados → propuesta de `operations-director` u orquestador raíz → validación de la IA principal), registrando cada decisión `D-n` en `<vault>/GeboArt.Dev/Proyectos/<proyecto>/Decisiones/Acta de Consenso - <slug>.md` y emitiendo `Informe - Ejecucion Total - <slug>.md` al cierre. Si la skill `ejecucion-total` está disponible, cárgala y aplícala.
 - **Salvaguardas inviolables en Modo Total**:
-  - Nivel 3 sigue bloqueante: sin `commit` ni `push` sin autorización explícita del dueño, sin comandos destructivos (`rm`, `drop table`, borrado de datos, migraciones destructivas), sin despliegues a producción y sin gasto real (`> $0`); esas acciones e insumos externos faltantes se documentan en `Pendientes.md`.
+  - Nivel 3 sigue bloqueante: en `production` no se permite `commit`/`push`/merge ni hotfix sin autorización explícita del dueño, ni comandos destructivos (`rm`, `drop table`, borrado de datos, migraciones destructivas), ni BD `production`, datos reales/documentos emitidos, sistemas externos, releases ni gasto real (`> $0`); esas acciones e insumos externos faltantes se documentan en `Pendientes.md`. En `development`, las subsesiones pueden hacer `commit`, `push` y PR (`Refs #N`) y la sesión principal puede fusionar automáticamente solo tras `qa-engineer` + `code-reviewer` aprobados (salvo orden contraria).
   - Límite estricto de 3 vueltas en QA / Code Review antes de detener esa rama y escalar al dueño.
   - Prohibido inventar datos del cliente; cero secretos o API keys en repositorio, vault, chat o commits.
 
 ## Flujo obligatorio de Ingeniería de Software (`/dev`)
 1. `product-owner` → `<vault>/GeboArt.Dev/Proyectos/<proyecto>/Specs/Spec - <feature>.md`
 2. ⏸ Pausa: aprobación del dueño (omitida en modo continuo salvo duda bloqueante de negocio).
-3. `ux-designer` (si hay interfaz) → `<vault>/GeboArt.Dev/Proyectos/<proyecto>/UX/UX - <feature>.md` + `design-system/<proyecto>/MASTER.md`, usando `ui-ux-pro-max`.
+3. `ux-designer` (si hay interfaz) → `<vault>/GeboArt.Dev/Proyectos/<proyecto>/UX/UX - <feature>.md` + `design-system/<proyecto>/MASTER.md` (propuesta visual previa y pantallas con Google Stitch aprobadas por el dueño; `ui-ux-pro-max` como apoyo/fallback sin imponer stack ajeno ni Bento Grid).
 4. `architect` → `<vault>/GeboArt.Dev/Proyectos/<proyecto>/ADR/ADR <NNN> - <feature>.md` (lee UX si existe).
 5. ⏸ Pausa: aprobación del dueño (UX + ADR; omitida en modo continuo).
 6. `backend-dev` y/o `frontend-dev` → código + tests unitarios. Frontend sigue UX y el design system.
@@ -52,7 +54,8 @@ Circuito técnico directo para corrección de bugs, excepciones en ejecución y 
 
 ## Memoria (Obsidian): fuente de verdad
 - `<vault>` = Resuelto dinámicamente mediante `--vault` > `$OBSIDIAN_VAULT_PATH` > `.tete360-init.json` > ubicación canónica del OS. Toda la documentación de todos los proyectos (specs, UX, ADR, QA, fixes, decisiones y aprendizajes) vive ahí, **nunca en el repo**.
-- `<proyecto>`: el valor de `Proyecto en memoria:` en el `CLAUDE.md` del proyecto (o `CLAUDE.md`); si no existe, el nombre de la carpeta del proyecto (crear `Proyectos/<proyecto>/` + nota índice, enlazarla desde `Proyectos` y añadir la línea al `CLAUDE.md` del proyecto avisando al dueño).
+- `<proyecto>`: identificador interno en memoria local/vault (resuelto desde la configuración local gitignored `.tete360-init.json` o el nombre de la carpeta del proyecto; crear `Proyectos/<proyecto>/` + nota índice y enlazarla desde `Proyectos`). **Frontera estricta (A5)**: Obsidian y `.tete360-init.json` viven exclusivamente en local/vault; prohibido escribir `Proyecto en memoria:` o mencionar IA, modelos, agentes, `Co-Authored-By` de IA, bóveda u Obsidian en archivos versionados, commits, PRs, issues o comentarios de repositorios gestionados.
+- **Aislamiento entre proyectos**: prohibido leer carpetas, archivos o memoria pertenecientes a un proyecto distinto del activo.
 - **Consultar siempre**: al empezar cualquier tarea, el orquestador y cada rol consultan la memoria del proyecto y las carpetas compartidas `Decisiones/` y `Aprendizajes/`.
 - **Guardar siempre**: nombre único con prefijo de tipo (`Spec - `, `UX - `, `ADR <NNN> - `, `QA - `, `Fix - `), frontmatter `tags: [<proyecto>, <tipo>]`, enlace `[[<proyecto>]]` y entrada en la nota índice del proyecto. Al terminar, `graph_refresh`.
 - **Cliente Dual de Memoria**: La persistencia se canaliza mediante `vault-client.mjs` (intento REST API 127.0.0.1:27123 + fallback directo a filesystem si la app Obsidian está cerrada y fue autorizado en `.tete360-init.json`). Si el acceso no está autorizado y la API no responde, avisar al dueño.
@@ -74,12 +77,10 @@ Circuito técnico directo para corrección de bugs, excepciones en ejecución y 
 - Criterios de aceptación cubiertos por tests y todos en verde.
 - QA APROBADO y reviewer sin hallazgos Bloqueantes.
 - **Visual Definition of Done (Features con UI)**:
-  * Layout estructurado conforme al caso de uso (App Shell con navegación lateral jerárquica y Bento Grid de alta densidad para dashboards y analítica; degradación responsiva limpia).
-  * Uso de la librería de componentes acordada en el ADR (FlyonUI, DaisyUI, Shadcn, Mantine, etc., seleccionada dinámicamente según el caso de uso).
-  * Tarjetas de KPI ricas con iconografía vectorial en recuadros pastel y etiquetas de delta porcentual con flechas de tendencia.
-  * Gráficos interactivos reales (ApexCharts, Recharts, Chart.js) para métricas y analítica; prohibido renderizar datos complejos en texto plano crudo o tablas HTML sin maquetar.
+  * Propuesta visual previa y pantallas con Google Stitch aprobadas por el dueño (`ui-ux-pro-max` como apoyo/fallback cuando Stitch no esté conectado, sin imponer stack ajeno ni Bento Grid cuando no aplique al proyecto).
+  * Uso del stack visual y librería de componentes ya existentes o acordados en el ADR.
   * Cobertura de los 5 estados de UI (carga, vacío, error, éxito y deshabilitado) y WCAG 2.1 AA estricta.
-- README del proyecto actualizado con el cambio realizado y el número de versión (SemVer: `/fix` → parche, `/feature` → menor, cambio incompatible → mayor), también en `package.json`.
+- **Novedades y `README.md`**: actualizar el archivo de novedades **solo si ya existe en el proyecto** (no inventarlo si no existe); actualizar `README.md` si existe, o **sugerir al dueño crearlo** si falta (sin crearlo sin su confirmación). No subir versión ni disparar releases salvo pedido explícito del dueño.
 
 ## ⚡ Protocolo de Delegación Adaptativa y Banners Simétricos de Rol
 
@@ -101,6 +102,7 @@ Las siguientes salvaguardas son inviolables tanto en Modo Supervisado como en Mo
 - Nunca escribir secretos, tokens, contraseñas ni certificados en código, docs, logs o commits.
 - No leer archivos `.env`, claves privadas ni certificados salvo petición expresa del dueño.
 - Validar toda entrada externa.
-- No ejecutar comandos destructivos, despliegues ni cambios en bases remotas sin confirmación del dueño.
-- No hacer commit ni push sin autorización explícita del dueño.
+- No ejecutar comandos destructivos, despliegues ni cambios en BD `production` sin confirmación explícita del dueño. La BD de `development` solo es escribible si la guía del proyecto lo autoriza y **nunca** disparando correos ni mensajería (WhatsApp/SMS/notificaciones) a usuarios reales.
+- **Política `development` vs `production` (A3)**: en `development` se permite `commit`, `push`, PR (`Refs #N`) y merge automático tras `qa-engineer` + `code-reviewer` aprobados (salvo orden contraria). `production`, hotfix en `production`, BD `production`, datos reales/documentos emitidos, sistemas externos, comandos destructivos y releases permanecen bloqueados en Nivel 3 sin autorización explícita del dueño.
+- Prohibido leer carpetas de otro proyecto y prohibido mencionar IA, modelos, agentes, `Co-Authored-By` de IA, bóveda u Obsidian en repositorios o GitHub.
 - Si QA Engineer rechaza 3 veces consecutivas o Code Reviewer reporta bloqueos reiterados, pausar obligatoriamente y escalar al dueño.

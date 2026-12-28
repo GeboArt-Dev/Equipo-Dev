@@ -96,11 +96,16 @@ function generateCodex(root, parseFrontmatter) {
     }
     files.set(`${name}/SKILL.md`, `---\nname: ${name}\ndescription: ${JSON.stringify(`Equipo Dev en Codex: selecciona explícitamente ${name}. ${attributes.description}`.replace(/\/feature|\/dev-report|\/fix/g, name))}\n---\n${text}`)
   }
-  for (const sub of ['references', 'scripts']) {
-    const dir = path.join(root, 'src/skills/release-notes', sub)
-    for (const name of fs.readdirSync(safePath(dir)).sort()) {
-      const raw = fs.readFileSync(safePath(path.join(dir, name)), 'utf8')
-      files.set(`equipo-dev-release-notes/${sub}/${name}`, name.endsWith('.md') ? transform(raw) : raw.replace(/\r\n/g, '\n'))
+  for (const [source, name] of Object.entries(SKILLS)) {
+    for (const sub of ['references', 'scripts']) {
+      const dir = path.join(root, 'src/skills', source, sub)
+      if (!exists(dir)) continue
+      for (const entry of fs.readdirSync(safePath(dir)).sort()) {
+        const entryPath = path.join(dir, entry)
+        if (!fs.lstatSync(safePath(entryPath)).isFile()) continue
+        const raw = fs.readFileSync(entryPath, 'utf8')
+        files.set(`${name}/${sub}/${entry}`, entry.endsWith('.md') ? transform(raw) : raw.replace(/\r\n/g, '\n'))
+      }
     }
   }
   for (const role of ROLES) {

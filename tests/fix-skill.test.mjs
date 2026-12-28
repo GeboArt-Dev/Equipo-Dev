@@ -71,6 +71,7 @@ test('Contratos en src/skills/devfix/SKILL.md: Frontmatter, RCA, test obligatori
   assert.match(content, /máximo de 5 líneas/)
   assert.match(content, /Test automatizado de regresión obligatorio/)
 
+  assert.match(content, /Regla de desvío funcional o visual/)
   assert.match(content, /sugiere usar `\/dev`/)
   assert.match(content, /máximo 3 reintentos antes de escalar al dueño/)
   assert.match(content, /Fixes\/Fix - <slug>\.md/)
@@ -166,15 +167,15 @@ test('Salvaguardas de seguridad en /devfix (heredadas de dev-rules)', () => {
   assert.match(devfix, /carga la skill `dev-rules`/)
 
   assert.match(rules, /## Seguridad y Salvaguardas Críticas/)
-  assert.match(rules, /No hacer commit ni push sin autorización explícita del dueño/)
-  assert.match(rules, /No ejecutar comandos destructivos, despliegues ni cambios en bases remotas sin confirmación del dueño/)
+  assert.match(rules, /en `development` se permite `commit`, `push`, PR \(`Refs #N`\) y merge automático tras `qa-engineer` \+ `code-reviewer`/)
+  assert.match(rules, /No ejecutar comandos destructivos, despliegues ni cambios en BD `production` sin confirmación explícita del dueño/)
   assert.match(rules, /Nunca escribir secretos, tokens, contraseñas ni certificados/)
   assert.match(rules, /No leer archivos `.env`/)
 
-  // Las menciones literales a `rm -rf`, `DROP TABLE` y "Prohibido incluir credenciales" ya no existen en src/; se conserva la cobertura equivalente vigente.
+  // Cobertura equivalente en feature/SKILL.md bajo política A3
   const feature = fs.readFileSync(path.join(SRC_DIR, 'skills', 'feature', 'SKILL.md'), 'utf8')
   assert.match(feature, /Nunca ejecutes comandos destructivos \(borrado de datos, rm, drop table, migraciones destructivas\) sin confirmación humana previa/)
-  assert.match(feature, /Nunca hagas commit ni push sin autorización explícita del dueño/)
+  assert.match(feature, /en `production` nunca hagas commit ni push sin autorización explícita del dueño/)
 
   // Límite de reintentos y escalamiento
   assert.match(devfix, /máximo 3 reintentos antes de escalar al dueño/)

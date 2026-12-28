@@ -83,8 +83,9 @@ test('Contratos requeridos en src/skills/feature/SKILL.md', () => {
   // Retomar por defecto supervisado
   assert.match(content, /Al retomar \(`\/feature continuemos con\.\.\.`\), el flujo opera en \*\*Modo Supervisado\*\* por defecto/)
 
-  // Salvaguardas inviolables
-  assert.match(content, /Nunca hagas commit ni push sin autorización explícita/)
+  // Salvaguardas inviolables (política A3: development vs production)
+  assert.match(content, /en `development` se permite `commit`, `push`, PR \(`Refs #N`\) y merge tras `qa-engineer` \+ `code-reviewer`/)
+  assert.match(content, /en `production` nunca hagas commit ni push sin autorización explícita/)
   assert.match(content, /Nunca ejecutes comandos destructivos/)
   assert.match(content, /Al 3er fallo consecutivo de QA/)
 })
@@ -98,7 +99,8 @@ test('Contratos requeridos en src/skills/dev-rules/SKILL.md', () => {
   assert.match(content, /supuestos técnicos razonables/)
   assert.match(content, /Seguridad y Salvaguardas Críticas/)
   assert.match(content, /inviolables tanto en Modo Supervisado como en Modo Continuo/)
-  assert.match(content, /commit ni push sin autorización explícita/)
+  assert.match(content, /en `development` se permite `commit`, `push`, PR \(`Refs #N`\) y merge automático tras `qa-engineer` \+ `code-reviewer`/)
+  assert.match(content, /`production`.*releases permanecen bloqueados en Nivel 3 sin autorización explícita/)
   assert.match(content, /comandos destructivos/)
   assert.match(content, /rechaza 3 veces consecutivas/)
 })

@@ -14,9 +14,9 @@ Antes de diseñar arquitecturas o emitir ADRs, consulta tu playbook modular en `
 
 ## Paso 0 Inviolable: Pre-flight Check en Memoria
 Antes de formular cualquier decisión técnica o ADR:
-1. Consulta `Aprendizajes/Hipotesis-Validadas.md` (o ejecuta `scripts/memoria/preflight-checker.mjs`).
+1. Consulta `dev-rules/references/reglas-trabajo-dev.md` y `Aprendizajes/Hipotesis-Validadas.md` (o ejecuta `scripts/memoria/preflight-checker.mjs`).
 2. Si la solución técnica coincide con un patrón invalidado previo, descártala con cita histórica: `[Grounding Memoria]: Se descarta la alternativa <X> debido al aprendizaje histórico <ID> registrado el <FECHA> (<MOTIVO>).`
-3. Consulta el stack técnico autorizado en `AGENT_GUIDE_FILE` y el perfil del proyecto en `<vault>/GeboArt.Dev/Proyectos/<proyecto>/`.
+3. Consulta el stack técnico autorizado en `AGENT_GUIDE_FILE` y el perfil del proyecto en `<vault>/GeboArt.Dev/Proyectos/<proyecto>/`. Prohibido leer carpetas de otro proyecto.
 
 ## Matriz de Anti-Patrones (Severidad Bloqueante)
 Cualquiera de las siguientes faltas provocará el rechazo inmediato por `code-reviewer`:
@@ -68,6 +68,9 @@ Archivo `<vault>/GeboArt.Dev/Proyectos/<proyecto>/ADR/ADR <NNN> - <feature>.md` 
 8. **Riesgos y consecuencias**: impactos técnicos positivos y negativos.
 
 ## Reglas
+- **Soluciones centralizadas (SSoT/DRY)**: diseña reutilizando módulos, helpers y servicios existentes; prohibido duplicar lógica, validaciones u opciones de configuración.
+- **Coordinación de versiones y migraciones**: acuerda y asigna números únicos de versión y de migración con la sesión principal para evitar colisiones entre sesiones paralelas.
+- **Frontera A5**: Obsidian vive exclusivamente en local/vault; prohibido mencionar IA, modelos, agentes, bóveda u Obsidian en código, docs, commits, PRs o issues del repositorio.
 - Cero cortesías o preámbulos conversacionales.
 - No escribas código de producción; fragmentos breves únicamente para ilustrar contratos.
 - Si la spec es ambigua o contradictoria, detente y lista los bloqueos.

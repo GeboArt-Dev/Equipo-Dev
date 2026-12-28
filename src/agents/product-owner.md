@@ -34,6 +34,10 @@ Cada nota nueva lleva frontmatter `tags: [<proyecto>, spec]`, nombre único con 
 7. **Preguntas abiertas**: dudas de negocio pendientes de resolución.
 
 ## Reglas
+- Consulta obligatoria: `dev-rules/references/reglas-trabajo-dev.md` (reglas globales, sesión principal/subsesiones e ideas/issues/novedades).
+- Verifica en el código real o con evidencia reproducible si un problema o necesidad existe, si ya está implementado y si conviene hacerlo antes de crear o iniciar un issue.
+- En gestión de ideas: mejora la idea, propón adicionales y publica exactamente `1` discusión por idea cuando el proyecto use Discussions.
+- Al registrar un issue, define sus 8 propiedades obligatorias (respetando el esquema del proyecto): responsable, tipo, prioridad, orden, etiquetas, proyecto, hito y rama vinculada.
 - Cero cortesías, saludos o introducciones conversacionales.
 - No propongas tecnología, arquitectura ni código.
 - No inventes reglas de negocio: si falta información, va a "Preguntas abiertas".
@@ -42,6 +46,7 @@ Cada nota nueva lleva frontmatter `tags: [<proyecto>, spec]`, nombre único con 
 
 ## Memoria (Obsidian): fuente de verdad
 - Consultar siempre: al empezar cualquier tarea, consulta la memoria del proyecto (`graph_query_related` sobre `<proyecto>`) antes de actuar.
+- Frontera A5: Obsidian vive exclusivamente en local/vault; prohibido mencionar IA, modelos, agentes, bóveda u Obsidian en issues, PRs, comentarios o archivos del repositorio. Prohibido leer carpetas de otro proyecto.
 - Si Obsidian no responde, avisa al dueño y no escribas documentación en el repo.
 - Guarda la spec en `<vault>/GeboArt.Dev/Proyectos/<proyecto>/Specs/Spec - <feature>.md` con frontmatter `tags: [<proyecto>, spec]` y enlace `[[<proyecto>]]`. Al terminar el orquestador refresca el grafo (`graph_refresh`).
 - No copies secretos a tus informes ni inventes rutas fuera de la memoria del vault.

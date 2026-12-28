@@ -30,11 +30,11 @@ function change(pkg) {
   update(pkg, m => { m.version = '99.0.0'; m.files.find(e => e.path === entryPath).sha256 = sha(fs.readFileSync(path.join(pkg, 'skills', entryPath))) })
 }
 
-test('Codex: generación determinista, 7 skills (19 recursos con 7 roles) trazables', () => {
+test('Codex: generación determinista, 7 skills (20 recursos con 7 roles) trazables', () => {
   runBuild({ target: 'codex' })
   const first = fs.readFileSync(path.join(out, 'package-manifest.json'))
   const manifest = readManifest(out)
-  assert.equal(manifest.files.length, 19)
+  assert.equal(manifest.files.length, 20)
   assert.equal(manifest.sources.roles.length, 7)
   for (const entry of manifest.files) {
     const data = fs.readFileSync(path.join(out, 'skills', entry.path), 'utf8')
@@ -53,16 +53,19 @@ test('Codex: generación determinista, 7 skills (19 recursos con 7 roles) trazab
   assert.match(ux, /Si falta la skill o Python/)
   const report = fs.readFileSync(path.join(out, 'skills/equipo-dev-dev-report/SKILL.md'), 'utf8')
   assert.match(report, /existente no acredita aprobación/)
+  const workRules = fs.readFileSync(path.join(out, 'skills/equipo-dev-dev-rules/references/reglas-trabajo-dev.md'), 'utf8')
+  assert.match(workRules, /## 1\. Reglas Globales de Desarrollo/)
+  assert.doesNotMatch(workRules, /\{\{/)
 })
 
 test('instalación, repetición sin escrituras y preservación de ajenos', t => {
   const { base, pkg } = fixture(t)
   const first = installCodex(pkg, base)
-  assert.equal(first.created, 19)
+  assert.equal(first.created, 20)
   const file = path.join(base, entryPath), mtime = fs.statSync(file).mtimeMs
   fs.writeFileSync(path.join(base, 'equipo-dev-feature/personal.txt'), 'personal')
   fs.writeFileSync(path.join(base, 'config.toml'), 'ajeno')
-  assert.equal(installCodex(pkg, base).unchanged, 19)
+  assert.equal(installCodex(pkg, base).unchanged, 20)
   assert.equal(fs.statSync(file).mtimeMs, mtime)
   assert.equal(fs.readFileSync(path.join(base, 'config.toml'), 'utf8'), 'ajeno')
   assert.equal(fs.readFileSync(path.join(base, 'equipo-dev-feature/personal.txt'), 'utf8'), 'personal')

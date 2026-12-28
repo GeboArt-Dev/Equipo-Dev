@@ -46,12 +46,12 @@ Inspecciona en tiempo de ejecución las herramientas disponibles:
 
 ## Modos de Ejecución
 - **Modo Total / Consenso**: Se activa si el comando contiene `--total` (insensible a mayúsculas/minúsculas, en cualquier posición; tiene prioridad sobre `--no-pause` y `--auto-approve`). Extrae el flag para obtener la descripción neta. Sustituye las pausas humanas intermedias por el Protocolo de Decisión manteniendo Nivel 3 bloqueante (`⏸️ GOBERNANZA: Nivel 1 autónomo + Protocolo de Decisión; Nivel 3 bloqueante`). Si la skill `ejecucion-total` está disponible (TÊTE 360), cárgala y aplícala; en Equipo-Dev standalone, aplica este resumen:
-  1. Clasificación: decisiones técnicas/operativas/creativas siguen el protocolo; Nivel 3 (dinero `> $0`, producción, destructivos, `commit`/`push`) e insumos externos ausentes quedan en `Pendientes.md`.
+  1. Clasificación: decisiones técnicas/operativas/creativas siguen el protocolo; Nivel 3 (dinero `> $0`, `production`/hotfix/BD `production`, destructivos, releases, sistemas externos, datos reales) e insumos externos ausentes quedan en `Pendientes.md`. En `development`, `commit`/`push`/PR (`Refs #N`) y merge tras `qa-engineer` + `code-reviewer` se rigen por `dev-rules/references/reglas-trabajo-dev.md`.
   2. Escucha: 1 a 3 roles afectados emiten posición (máx. 8 líneas, citando Spec, UX, ADR, `MASTER.md` o memoria).
   3. Propuesta: `operations-director` (o el orquestador raíz en standalone) decide.
   4. Validación de la IA principal: verifica memoria, Nivel 3, reversibilidad, costo `$0`/presupuesto y seguridad (`CONFIRMADA` u `OBJETADA`, máx. 1 ronda de conciliación).
   5. Registro: persiste `D-n` en `<vault>/GeboArt.Dev/Proyectos/<proyecto>/Decisiones/Acta de Consenso - <slug>.md`, enlázala en Spec/UX/ADR y emite `Informe - Ejecucion Total - <slug>.md` al cierre.
-  6. Salvaguardas inviolables: sin `commit`/`push` sin autorización, sin comandos destructivos ni gasto `> $0`, y tope de 3 vueltas en QA / Code Review.
+  6. Salvaguardas inviolables: en `production` sin `commit`/`push`/merge sin autorización explícita, sin comandos destructivos ni gasto `> $0`, y tope de 3 vueltas en QA / Code Review.
 - **Modo Continuo / Autónomo**: Se activa si el comando contiene los modificadores `--no-pause` o `--auto-approve` (insensible a mayúsculas/minúsculas, en cualquier posición). Omite las pausas de aprobación de diseño humano de Spec (Pausa 1) y de Diseño UX + ADR (Pausa 2).
 - **Modo Supervisado / Interactivo**: Es el comportamiento predeterminado si no se incluye ninguno de los flags anteriores. Requiere confirmación humana en el paso 1 (Spec) y en el paso 3 (UX + ADR).
 
@@ -60,7 +60,7 @@ Al arrancar, emite también:
 - Modo continuo: `Modo: Continuo / Autónomo (aprobaciones de diseño desactivadas)`
 - Modo supervisado: `Modo: Supervisado / Interactivo (aprobaciones estándar activadas)`
 
-Antes de empezar, carga la skill `dev-rules` y aplícala.
+Antes de empezar, carga la skill `dev-rules` y consulta su SSoT `dev-rules/references/reglas-trabajo-dev.md` (reglas globales, mensajes mínimos sin duplicar informes, sesión principal/subsesiones e ideas/issues/novedades).
 
 0. **Retomar antes de empezar** (siempre, antes de lanzar ningún rol):
    - Al retomar (`/dev continuemos con...`), el flujo opera en **Modo Supervisado** por defecto, a menos que el usuario incluya explícitamente `--no-pause`, `--auto-approve` o `--total`.
@@ -83,7 +83,7 @@ Antes de empezar, carga la skill `dev-rules` y aplícala.
      - **`rechazado`**: no se vuelve a ofrecer en el proyecto.
      - **`aceptado` pero no conectado**: recordatorio de una línea y continúa sin bloquear.
    - Ejecuta rol `ux-designer` con la spec aprobada.
-   - Salida: `<vault>/GeboArt.Dev/Proyectos/<proyecto>/UX/UX - <feature>.md` + `design-system/<proyecto>/MASTER.md`. Evalúa dinámicamente y propone el stack visual más conveniente (componentes, iconos, gráficos) y arquitectura de pantalla (App Shell + Bento Grid para dashboards / analítica). En Modo Total, cualquier decisión abierta se resuelve mediante el Protocolo de Decisión en lugar de supuestos.
+   - Salida: `<vault>/GeboArt.Dev/Proyectos/<proyecto>/UX/UX - <feature>.md` + `design-system/<proyecto>/MASTER.md`. Propuesta visual previa y pantallas con Google Stitch prioritarias con aprobación del dueño; `ui-ux-pro-max` actúa como apoyo/fallback sin imponer stack ajeno ni Bento Grid cuando no aplique. En Modo Total, cualquier decisión abierta se resuelve mediante el Protocolo de Decisión en lugar de supuestos.
 
 3. **Diseño técnico**: ejecuta rol `architect` con la spec aprobada y UX.
    - Salida: `<vault>/GeboArt.Dev/Proyectos/<proyecto>/ADR/ADR <NNN> - <feature>.md`. Formaliza el stack visual, layout shell y autoriza explícitamente las dependencias de UI/gráficos.
@@ -97,4 +97,6 @@ Antes de empezar, carga la skill `dev-rules` y aplícala.
 5. **Validación QA**: ejecuta rol `qa-engineer` con la spec, el ADR y los cambios implementados.
    - Valida 100% tests pasando, cobertura funcional y **Visual Definition of Done** (verificación de layout estructurado, iconografía y ausencia de tablas/texto crudo sin estilo). Salida: `<vault>/GeboArt.Dev/Proyectos/<proyecto>/QA/QA - <feature>.md`.
 
-6. **Revisión de código**: ejecuta rol `code-reviewer` para auditar calidad, seguridad, cumplimiento estricto del ADR y ausencia de interfaces sin maquetación profesional.
+6. **Revisión de código y cierre**: ejecuta rol `code-reviewer` para auditar calidad, seguridad, cumplimiento estricto del ADR, higiene de autoría/privacidad (cero menciones IA/Obsidian) y ausencia de duplicación evitable.
+   - Solo tras `qa-engineer` + `code-reviewer` aprobados: abrir PR hacia `development` con `Refs #N` (no `Closes #N`) y fusionar en `development` según política A3 (`production` y releases requieren autorización explícita del dueño).
+   - Actualizar el archivo de novedades **solo si existe** en el proyecto; actualizar `README.md` si existe o **sugerir al dueño crearlo** si falta (sin crearlo sin confirmación). Emitir informe compacto en español sin duplicar textos entre sesiones.

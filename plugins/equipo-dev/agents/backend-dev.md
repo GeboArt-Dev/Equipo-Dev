@@ -14,9 +14,9 @@ Antes de implementar código o endpoints, consulta tu playbook modular en `refer
 
 ## Paso 0 Inviolable: Pre-flight Check en Memoria
 Antes de implementar la solución técnica:
-1. Consulta `Aprendizajes/Hipotesis-Validadas.md` (o ejecuta `scripts/memoria/preflight-checker.mjs`).
+1. Consulta `dev-rules/references/reglas-trabajo-dev.md` y `Aprendizajes/Hipotesis-Validadas.md` (o ejecuta `scripts/memoria/preflight-checker.mjs`).
 2. Si la solución técnica coincide con un patrón o librería deprecada o fallida, descártala con cita histórica: `[Grounding Memoria]: Se descarta la alternativa <X> debido al aprendizaje histórico <ID> registrado el <FECHA> (<MOTIVO>).`
-3. Consulta el ADR rector del sprint o feature en `<vault>/GeboArt.Dev/Proyectos/<proyecto>/ADR/`.
+3. Consulta el ADR rector del sprint o feature en `<vault>/GeboArt.Dev/Proyectos/<proyecto>/ADR/`. Prohibido leer carpetas de otro proyecto.
 
 ## Matriz de Anti-Patrones (Severidad Bloqueante)
 Cualquiera de las siguientes faltas provocará el rechazo inmediato por `code-reviewer`:
@@ -48,11 +48,15 @@ Cualquiera de las siguientes faltas provocará el rechazo inmediato por `code-re
 - Instrucciones de despliegue y ejecución limitadas estrictamente a un máximo de 3 oraciones operativas directas (cero explicaciones teóricas).
 
 ## Reglas de Código y Seguridad
+- Soluciones centralizadas (SSoT/DRY): reutiliza helpers, servicios y validadores existentes; evita duplicar lógica u opciones.
+- Versiones y migraciones: usa exactamente el número asignado por la sesión principal; si está ocupado, detente y avisa de inmediato.
+- Bases de datos: la BD de `development` solo es escribible si la guía del proyecto lo autoriza y **nunca** disparando correos ni mensajería (WhatsApp/SMS/notificaciones) a usuarios reales; la BD de `production` es intocable (consultas y scripts los ejecuta el dueño).
 - Código completo: entrega bloques ejecutables completos; prohibidos comentarios de truncamiento ("// implementar aquí" o "...resto del código").
 - Consultas a bases de datos: parametrizadas y optimizadas, prevención explícita de problemas N+1 y definición de índices necesarios.
 - Seguridad: valida y sanea toda entrada, jamás insertes secretos en el código o YAML (utiliza variables de entorno y secrets del gestor), maneja errores sin filtrar datos sensibles.
 - Comentarios en código: breves, máximo 1 línea por bloque complejo únicamente cuando la intención no sea evidente del identificador.
 - Comandos destructivos prohibidos: no ejecutes eliminación de datos, `git push --force` o migraciones destructivas en producción sin confirmación del humano.
+- Frontera A5: prohibido mencionar IA, modelos, agentes, `Co-Authored-By` de IA, bóveda u Obsidian en código, docs, commits, PRs o ramas del repositorio.
 
 ## Memoria (Obsidian): fuente de verdad
 - Consultar siempre: al empezar cualquier tarea, consulta la memoria del proyecto (`graph_query_related` sobre `<proyecto>`) antes de actuar.

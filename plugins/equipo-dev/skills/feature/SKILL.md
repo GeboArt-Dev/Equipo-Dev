@@ -25,12 +25,12 @@ Inspecciona en tiempo de ejecución las herramientas disponibles:
 
 ## Modos de Ejecución
 - **Modo Total / Consenso**: Se activa si el comando contiene `--total` (insensible a mayúsculas/minúsculas, en cualquier posición; tiene prioridad sobre `--no-pause` y `--auto-approve`). Extrae el flag de la descripción para obtener la descripción neta. Sustituye las pausas humanas intermedias por el Protocolo de Decisión manteniendo Nivel 3 bloqueante (`⏸️ GOBERNANZA: Nivel 1 autónomo + Protocolo de Decisión; Nivel 3 bloqueante`). Si la skill `ejecucion-total` está disponible (TÊTE 360), cárgala y aplícala; en Equipo-Dev standalone, aplica este resumen:
-  1. Clasificación: decisiones técnicas/operativas/creativas siguen el protocolo; Nivel 3 (dinero `> $0`, producción, destructivos, `commit`/`push`) e insumos externos ausentes quedan en `Pendientes.md`.
+  1. Clasificación: decisiones técnicas/operativas/creativas siguen el protocolo; Nivel 3 (dinero `> $0`, `production`/hotfix/BD `production`, destructivos, releases, sistemas externos, datos reales) e insumos externos ausentes quedan en `Pendientes.md`. En `development`, `commit`/`push`/PR (`Refs #N`) y merge tras `qa-engineer` + `code-reviewer` se rigen por `dev-rules/references/reglas-trabajo-dev.md`.
   2. Escucha: 1 a 3 roles afectados emiten posición (máx. 8 líneas, citando Spec, UX, ADR, `MASTER.md` o memoria).
   3. Propuesta: `operations-director` (o el orquestador raíz en standalone) decide.
   4. Validación de la IA principal: verifica memoria, Nivel 3, reversibilidad, costo `$0`/presupuesto y seguridad (`CONFIRMADA` u `OBJETADA`, máx. 1 ronda de conciliación).
   5. Registro: persiste `D-n` en `<vault>/GeboArt.Dev/Proyectos/<proyecto>/Decisiones/Acta de Consenso - <slug>.md`, enlázala en Spec/UX/ADR y emite `Informe - Ejecucion Total - <slug>.md` al cierre.
-  6. Salvaguardas inviolables: sin `commit`/`push` sin autorización, sin comandos destructivos ni gasto `> $0`, y tope de 3 vueltas en QA / Code Review.
+  6. Salvaguardas inviolables: en `production` sin `commit`/`push`/merge sin autorización explícita, sin comandos destructivos ni gasto `> $0`, y tope de 3 vueltas en QA / Code Review.
 - **Modo Continuo / Autónomo**: Se activa si el comando contiene los modificadores `--no-pause` o `--auto-approve` (insensible a mayúsculas/minúsculas, en cualquier posición). Extrae el flag de la descripción para obtener la descripción neta de la feature. Omite las pausas de aprobación de diseño humano de Spec (Pausa 1) y de Diseño UX + ADR (Pausa 2).
 - **Modo Supervisado / Interactivo**: Es el comportamiento predeterminado si no se incluye ninguno de los flags anteriores. Requiere confirmación humana en el paso 1 (Spec) y en el paso 3 (UX + ADR).
 
@@ -39,7 +39,7 @@ Al arrancar, emite obligatoriamente en la cabecera (primera o segunda línea):
 - Modo continuo: `Modo: Continuo / Autónomo (aprobaciones de diseño desactivadas)`
 - Modo supervisado: `Modo: Supervisado / Interactivo (aprobaciones estándar activadas)`
 
-Antes de empezar, carga la skill `dev-rules` y aplícala. Actúa como orquestador. Delega cada paso en su subagente y respeta las pausas.
+Antes de empezar, carga la skill `dev-rules` y aplícala (junto con su SSoT `dev-rules/references/reglas-trabajo-dev.md`: mensajes mínimos en español sin duplicación, autoría exclusiva y política `development` vs `production`). Actúa como orquestador. Delega cada paso en su subagente y respeta las pausas.
 
 0. **Retomar antes de empezar** (siempre, antes de lanzar ningún subagente):
    - Al retomar (`/feature continuemos con...`), el flujo opera en **Modo Supervisado** por defecto, a menos que el usuario incluya explícitamente `--no-pause`, `--auto-approve` o `--total`.
@@ -68,7 +68,7 @@ Antes de empezar, carga la skill `dev-rules` y aplícala. Actúa como orquestado
      - **`rechazado`**: no se vuelve a ofrecer en el proyecto.
      - **`aceptado` pero no conectado**: recordatorio de una línea y continúa sin bloquear.
    - Lanza `ux-designer` con la ruta de la spec aprobada.
-   Usa los comandos de `ui-ux-pro-max` y produce `<vault>/GeboArt.Dev/Proyectos/<proyecto>/UX/UX - <feature>.md` (o `docs/ux/<feature>.md`) (+ `design-system/<proyecto>/MASTER.md` si no existía). Evalúa dinámicamente y propone el stack visual más conveniente (componentes, iconos, gráficos) y la arquitectura de layout (App Shell + Bento Grid para dashboards / analítica).
+   Propuesta visual previa y pantallas con Google Stitch prioritarias con aprobación del dueño (`ui-ux-pro-max` como apoyo/fallback sin imponer stack ajeno ni Bento Grid cuando no aplique). Produce `<vault>/GeboArt.Dev/Proyectos/<proyecto>/UX/UX - <feature>.md` (o `docs/ux/<feature>.md`) (+ `design-system/<proyecto>/MASTER.md` si no existía).
    Si deja preguntas abiertas: en modo supervisado muéstralas al dueño antes de seguir; en modo continuo, adopta supuestos técnicos razonables y documéntalos; en modo total, aplica el Protocolo de Decisión en lugar de supuestos y registra `D-n` en `Acta de Consenso - <slug>.md`.
 
 3. **Diseño técnico**: lanza `architect` con la spec aprobada y, si existe, el diseño UX.
@@ -91,21 +91,22 @@ Antes de empezar, carga la skill `dev-rules` y aplícala. Actúa como orquestado
    Si hay hallazgos Bloqueantes, devuelve al dev y repite la revisión (máximo 3 vueltas; luego escala al dueño).
 
 7. **Cierre y Definición de Terminado (DoD)**:
-   - Actualiza el `README.md` del proyecto y el número de versión en `package.json` aplicando SemVer (menor para `/feature`, mayor si hay cambios incompatibles).
-   - En la memoria (Obsidian): añade enlace a la nota índice `[[<proyecto>]]`, agrega tags `[<proyecto>, feature]` y ejecuta `graph_refresh`. Si Obsidian no responde, avisa al dueño y no escribas documentación en el repo.
-   - Entrega al dueño un resumen de 5 líneas: qué se hizo, archivos clave, tests, versión actualizada y riesgos pendientes.
+   - Tras `qa-engineer` + `code-reviewer` aprobados: abrir PR hacia `development` con `Refs #N` (no `Closes #N`) y fusionar según política A3 (`production` intocable sin autorización explícita del dueño).
+   - Actualizar el archivo de novedades **solo si existe** en el proyecto (no inventarlo). Actualizar `README.md` si existe; si falta, **sugerir al dueño crearlo** antes de crearlo. No subir versión en `package.json` ni crear releases salvo pedido explícito del dueño.
+   - En la memoria (Obsidian, privada local): añade enlace a la nota índice `[[<proyecto>]]`, agrega tags `[<proyecto>, feature]` y ejecuta `graph_refresh`. Si Obsidian no responde, avisa al dueño y no escribas documentación en el repo.
+   - Entrega al dueño un resumen compacto (máx. 5 líneas, sin duplicar informes de otras sesiones): qué se hizo, archivos clave, tests, qué no se probó y riesgos pendientes.
 
 Reglas y Salvaguardas:
 - No avances sin el archivo de salida del paso anterior.
 - Al retomar, nunca rehagas un paso cuyo archivo ya existe sin que el dueño lo pida.
 - Salvaguardas críticas de seguridad (inviolables en modo supervisado y en modo continuo):
-  - Nunca hagas commit ni push sin autorización explícita del dueño.
+  - Política A3: en `development` se permite `commit`, `push`, PR (`Refs #N`) y merge tras `qa-engineer` + `code-reviewer`; en `production` nunca hagas commit ni push sin autorización explícita del dueño.
   - Nunca ejecutes comandos destructivos (borrado de datos, rm, drop table, migraciones destructivas) sin confirmación humana previa.
   - Al 3er fallo consecutivo de QA o hallazgos bloqueantes reiterados en Code Reviewer, detén el flujo y escala inmediatamente al dueño.
 
 ## Memoria (Obsidian): fuente de verdad
 - `<vault>` = Resuelto dinámicamente (--vault > $OBSIDIAN_VAULT_PATH > .tete360-init.json > default del OS). Toda la documentación de todos los proyectos vive ahí, nunca en el repo.
-- `<proyecto>`: valor de `Proyecto en memoria:` en `CLAUDE.md`; si no existe, nombre de la carpeta del proyecto (crear `Proyectos/<proyecto>/` + nota índice, enlazarla desde `Proyectos` y añadir la línea al `CLAUDE.md` avisando al dueño).
+- `<proyecto>`: identificador interno en memoria local/vault (desde `.tete360-init.json` gitignored o nombre de carpeta; **prohibido** escribir `Proyecto en memoria:` o mencionar Obsidian/IA en archivos versionados del repo).
 - Consultar siempre: al empezar cualquier tarea, el orquestador y cada subagente consultan la memoria del proyecto (`graph_query_related` sobre `<proyecto>`) y las carpetas compartidas `Decisiones/` y `Aprendizajes/`.
 - Guardar siempre: nombre único con prefijo de tipo (`Spec - `, `UX - `, `ADR <NNN> - `, `QA - `), frontmatter `tags: [<proyecto>, <tipo>]`, enlace `[[<proyecto>]]` y entrada en la nota índice del proyecto. Al terminar, `graph_refresh`.
 - Si Obsidian no responde, avisar al dueño y no escribir documentación hasta resolverlo.

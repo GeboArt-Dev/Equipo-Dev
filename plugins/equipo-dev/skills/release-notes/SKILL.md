@@ -4,7 +4,7 @@ description: Redacta y valida notas de versión según la audiencia (técnica o 
 ---
 # /release-notes
 
-Distingue dos audiencias y nunca entrega una nota de usuario final inválida. La regla completa está en `references/regla-editorial.md` (léela antes de redactar para usuario final).
+Distingue dos audiencias y nunca entrega una nota de usuario final inválida. La regla completa está en `references/regla-editorial.md` (léela antes de redactar para usuario final). Consulta también `dev-rules/references/reglas-trabajo-dev.md` para reglas de novedades, autoría y releases.
 
 ## Sintaxis
 `/release-notes [--audiencia tecnica|usuario] [--proyecto "<Nombre>"] [--version X.Y.Z | --rango A..B] [--destino changelog|release|archivo|comunicado|chat] [--no-pause|--auto-approve] <entrada libre: commits, historias, tickets>`
@@ -27,6 +27,8 @@ Sin entrada ni rango: no generes nada e indica que se aceptan commits, historias
 ## Salvaguardas
 - La lista privada de términos y la configuración viven solo en el vault (`Proyectos/<P>/Release Notes/`); nunca las copies al repo ni a artefactos publicados.
 - Nunca actives `bloqueoCi` ni edites sus campos: solo el dueño. Si `bloqueoCi` está activo, prepara (no apliques) el paso de CI descrito en `references/bloqueo-ci-clientes.md`.
-- No publiques, subas ni hagas commit sin autorización explícita del dueño.
+- No publiques, subas ni hagas commit en `production` ni crees releases sin autorización explícita del dueño (releases solo bajo pedido explícito).
+- Respeta el archivo de novedades existente del proyecto (no inventarlo si no existe) y segmenta las novedades por rol/audiencia garantizando que administración vea todas.
+- Cero menciones a IA, modelos, agentes, `Co-Authored-By` de IA, bóveda u Obsidian en notas, archivos del repositorio o artefactos externos.
 - Pie técnico (integridad, huellas, enlaces): va al final, entre `<!-- pie-tecnico:inicio -->` y `<!-- pie-tecnico:fin -->`, y el validador no lo evalúa.
 - Comando local adicional: `node <carpeta de este skill>/scripts/validar-nota.mjs escanear --dir <repo> --proyecto "<P>"` comprueba que ningún término privado del proyecto aparece en un repo (0 coincidencias esperadas).
